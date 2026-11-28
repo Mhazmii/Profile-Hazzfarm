@@ -1,0 +1,1 @@
+{"dependencies":{"@vercel/blob":"^2.9.0"},"description":"Hazz Farm — company profile pertanian & peternakan, Bandar, Batang. Multi-file, backend serverless Vercel + database Vercel Blob.","engines":{"node":">=18"},"name":"hazzfarm-profile","private":true,"type":"module","version":"2.0.0"}

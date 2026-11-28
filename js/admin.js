@@ -1,0 +1,406 @@
+/* Admin Hazz Farm — semua data lewat API server (Vercel + Blob).
+   Username + password dicek di server; token sesi (HMAC, 30 menit)
+   disimpan di browser dan dikirim di setiap aksi admin. */
+(function () {
+  "use strict";
+
+  var TOKEN_KEY = "hazz-admin-token";
+  var token = null;
+  try { token = localStorage.getItem(TOKEN_KEY) || null; } catch (e) {}
+  var products = [];
+  var siteContent = null;
+  var username = "";
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmt(n) { return "Rp" + Number(n).toLocaleString("id-ID"); }
+  function byId(id) { for (var i = 0; i < products.length; i++) if (products[i].id === id) return products[i]; return null; }
+  function showAlert(id, msg) { var el = $("#" + id); if (!el) return; el.textContent = msg || ""; el.classList.toggle("show", !!msg); }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function saveToken(t) {
+    token = t;
+    try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  }
+  function api(path, body) {
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(body || {}),
+    }).then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
+  }
+  function needLogin(msg) {
+    saveToken(null);
+    refreshPanels();
+    if (msg) showAlert("loginAlert", msg);
+  }
+
+  /* ---------- panel ---------- */
+  function refreshPanels() {
+    var hasToken = !!token;
+    $("#setupPanel").hidden = true;
+    $("#loginPanel").hidden = true;
+    $("#dashPanel").hidden = true;
+    $("#logoutBtn").hidden = !hasToken;
+    if (!hasToken) { $("#loginPanel").hidden = false; return; }
+    $("#dashPanel").hidden = false;
+  }
+  function updateLockUI(locked, retrySec) {
+    var btn = $("#loginBtn");
+    if (locked) {
+      var mins = Math.ceil(retrySec / 60);
+      showAlert("lockAlert", "Terlalu banyak percobaan masuk. Login terkunci, coba lagi dalam " + mins + " menit.");
+      if (btn) btn.disabled = true;
+      setTimeout(function () { if (btn) btn.disabled = false; showAlert("lockAlert", ""); }, retrySec * 1000);
+    } else {
+      showAlert("lockAlert", "");
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* ---------- sesi ---------- */
+  var lastActivity = Date.now();
+  ["click", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function () { lastActivity = Date.now(); }, { passive: true });
+  });
+  setInterval(function () {
+    if (token && Date.now() - lastActivity > 30 * 60 * 1000) {
+      needLogin("Sesi berakhir karena 30 menit tidak ada aktivitas. Silakan masuk lagi.");
+    }
+  }, 20000);
+
+  /* ---------- setup & login ---------- */
+  $("#setupForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = $("#suUser").value.trim();
+    var p1 = $("#suPass1").value, p2 = $("#suPass2").value;
+    if (p1.length < 8) { showAlert("setupAlert", "Password minimal 8 karakter."); return; }
+    if (p1 !== p2) { showAlert("setupAlert", "Konfirmasi password tidak sama."); return; }
+    api("/api/auth", { action: "setup", username: u, password: p1, confirm: p2 })
+      .then(function (r) {
+        if (r.status === 200 && r.data.token) {
+          saveToken(r.data.token); username = r.data.username || u;
+          showAlert("setupAlert", "");
+          loadState();
+          toast("Akun admin dibuat. Selamat datang, " + username + ".");
+        } else {
+          showAlert("setupAlert", r.data.error || "Gagal membuat akun.");
+        }
+      })
+      .catch(function () { showAlert("setupAlert", "Terjadi gangguan. Coba lagi."); });
+  });
+
+  $("#loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = $("#loginUser").value.trim();
+    var p = $("#loginPass").value;
+    api("/api/auth", { action: "login", username: u, password: p })
+      .then(function (r) {
+        $("#loginPass").value = "";
+        if (r.status === 200 && r.data.token) {
+          saveToken(r.data.token); username = r.data.username || u;
+          showAlert("loginAlert", "");
+          loadState();
+          toast("Selamat datang, " + username + ".");
+        } else if (r.status === 423) {
+          showAlert("loginAlert", "Username atau password salah.");
+          updateLockUI(true, r.data.retrySec || 900);
+        } else {
+          showAlert("loginAlert", r.data.error || "Username atau password salah.");
+        }
+      })
+      .catch(function () { showAlert("loginAlert", "Terjadi gangguan. Coba lagi."); });
+  });
+
+  $("#logoutBtn").addEventListener("click", function () {
+    needLogin("");
+    toast("Anda sudah keluar dari admin.");
+  });
+
+  /* ---------- state ---------- */
+  function loadState() {
+    api("/api/admin", { token: token, action: "state" })
+      .then(function (r) {
+        if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+        if (r.status !== 200) { toast("Gagal memuat data admin."); return; }
+        products = r.data.products || [];
+        siteContent = r.data.content || null;
+        username = r.data.username || username;
+        refreshPanels();
+        renderAdminStats();
+        renderAdminList();
+        fillContentForm();
+      })
+      .catch(function () { toast("Gagal memuat data admin."); });
+  }
+
+  /* ---------- statistik & daftar produk ---------- */
+  function renderAdminStats() {
+    var box = $("#adminStats"); if (!box) return;
+    var visible = products.filter(function (p) { return p.status !== "hidden"; }).length;
+    var ready = products.filter(function (p) { return p.status === "ready"; }).length;
+    var soon = products.filter(function (p) { return p.status === "soon"; }).length;
+    var low = products.filter(function (p) { return p.status === "ready" && p.stock <= 5; }).length;
+    box.innerHTML =
+      '<div class="astat"><b>' + products.length + '</b><span>Total produk (' + visible + ' tampil di katalog)</span></div>'
+      + '<div class="astat"><b>' + ready + '</b><span>Produk tersedia / bisa dipesan</span></div>'
+      + '<div class="astat"><b>' + soon + '</b><span>Produk segera hadir</span></div>'
+      + '<div class="astat warnstat"><b>' + low + '</b><span>Stok menipis atau habis (≤ 5)</span></div>';
+  }
+  var adminQuery = "";
+  var adminStatus = "semua";
+  function renderAdminList() {
+    var box = $("#adminList"); if (!box) return;
+    if (!products.length) { box.innerHTML = '<p style="color:var(--muted)">Belum ada produk sama sekali. Tambahkan lewat formulir di atas.</p>'; return; }
+    var q = adminQuery.trim().toLowerCase();
+    var list = products.filter(function (p) {
+      if (adminStatus !== "semua" && p.status !== adminStatus) return false;
+      if (q && p.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (!list.length) { box.innerHTML = '<p style="color:var(--muted)">Tidak ada produk yang cocok dengan pencarian / filter ini.</p>'; return; }
+    box.innerHTML = list.map(function (p) {
+      var isLow = p.status === "ready" && p.stock <= 5;
+      var pill = p.status === "hidden" ? '<span class="pill hiddenp">Disembunyikan</span>'
+        : p.status === "soon" ? '<span class="pill soon">Segera Hadir</span>'
+        : (p.stock <= 0 ? '<span class="pill lowp">Stok Habis</span>'
+          : (p.stock <= 5 ? '<span class="pill lowp">Stok Menipis</span>' : '<span class="pill">Tersedia</span>'));
+      var priceTxt = p.price ? fmt(p.price) + " / " + esc(p.unit) : "Harga via WhatsApp";
+      return '<div class="arow' + (isLow ? " low" : "") + '"><img src="' + esc(p.img) + '" alt="" />'
+        + '<div class="inf"><b>' + esc(p.name) + "</b><small>" + (p.cat === "pertanian" ? "Pertanian" : "Peternakan") + " · " + priceTxt + "</small></div>"
+        + pill
+        + '<span class="stockctl"><button type="button" data-stock="' + esc(p.id) + '|-1" aria-label="Kurangi stok">−</button><output>Stok ' + p.stock + '</output><button type="button" data-stock="' + esc(p.id) + '|1" aria-label="Tambah stok">+</button></span>'
+        + '<span class="acts">'
+        + '<button class="mini" type="button" data-toggle="' + esc(p.id) + '">' + (p.status === "hidden" ? "Tampilkan" : "Sembunyikan") + "</button>"
+        + '<button class="mini" type="button" data-edit="' + esc(p.id) + '">Ubah</button>'
+        + '<button class="mini danger" type="button" data-del="' + esc(p.id) + '">Hapus</button>'
+        + "</span></div>";
+    }).join("");
+  }
+
+  /* ---------- formulir produk ---------- */
+  function resetForm() {
+    $("#prodForm").reset();
+    $("#fId").value = ""; $("#fStock").value = 0;
+    $("#saveProdBtn").textContent = "Simpan Produk";
+    showAlert("formAlert", "");
+  }
+  $("#resetFormBtn").addEventListener("click", resetForm);
+  $("#adminSearch").addEventListener("input", function () { adminQuery = this.value; renderAdminList(); });
+  $("#adminStatusFilter").addEventListener("change", function () { adminStatus = this.value; renderAdminList(); });
+  $("#exportCsvBtn").addEventListener("click", function () {
+    function cell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+    var rows = [["Nama", "Kategori", "Harga (Rp)", "Satuan", "Stok", "Status", "Label", "Deskripsi"]];
+    products.forEach(function (p) {
+      rows.push([p.name, p.cat, p.price == null ? "" : p.price, p.unit, p.stock,
+        p.status === "ready" ? "Tersedia" : (p.status === "soon" ? "Segera Hadir" : "Disembunyikan"),
+        p.badge || "", p.desc || ""]);
+    });
+    var csv = rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n");
+    var blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "katalog-hazz-farm.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast("CSV katalog sudah diunduh.");
+  });
+
+  $("#prodForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("#fName").value.trim();
+    if (!name || name.length > 60) { toast("Nama produk wajib diisi (maks. 60 karakter)."); return; }
+    var priceRaw = $("#fPrice").value.trim();
+    var price = null;
+    if (priceRaw !== "") {
+      price = Math.floor(Number(priceRaw));
+      if (isNaN(price) || price < 0) { toast("Harga tidak valid."); return; }
+    }
+    var stock = Math.floor(Number($("#fStock").value));
+    if (isNaN(stock) || stock < 0) stock = 0;
+    var product = {
+      id: $("#fId").value || undefined,
+      name: name,
+      cat: $("#fCat").value === "peternakan" ? "peternakan" : "pertanian",
+      price: price,
+      unit: $("#fUnit").value.trim() || "pcs",
+      stock: stock,
+      status: $("#fStatus").value,
+      img: $("#fImg").value,
+      badge: $("#fBadge").value.trim().slice(0, 24),
+      desc: $("#fDesc").value.trim().slice(0, 220),
+    };
+    api("/api/admin", { token: token, action: "saveProduct", product: product })
+      .then(function (r) {
+        if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+        if (r.status !== 200) { toast(r.data.error || "Gagal menyimpan produk."); return; }
+        products = r.data.products || products;
+        renderAdminStats(); renderAdminList();
+        var msg = $("#fId").value ? "Produk sudah diperbarui." : "Produk sudah ditambahkan ke katalog.";
+        resetForm();
+        showAlert("formAlert", msg);
+        toast(msg);
+      })
+      .catch(function () { toast("Gagal menyimpan produk."); });
+  });
+
+  /* ---------- aksi baris produk ---------- */
+  var pendingDelete = null;
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t.closest) return;
+    var sc = t.closest("[data-stock]");
+    if (sc) {
+      var parts = sc.getAttribute("data-stock").split("|");
+      api("/api/admin", { token: token, action: "setStock", id: parts[0], delta: Number(parts[1]) })
+        .then(function (r) {
+          if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+          if (r.status === 200) { products = r.data.products; renderAdminStats(); renderAdminList(); }
+        });
+      return;
+    }
+    var tg = t.closest("[data-toggle]");
+    if (tg) {
+      api("/api/admin", { token: token, action: "toggleProduct", id: tg.getAttribute("data-toggle") })
+        .then(function (r) {
+          if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+          if (r.status === 200) { products = r.data.products; renderAdminStats(); renderAdminList(); }
+        });
+      return;
+    }
+    var ed = t.closest("[data-edit]");
+    if (ed) {
+      var p3 = byId(ed.getAttribute("data-edit"));
+      if (p3) {
+        $("#fId").value = p3.id; $("#fName").value = p3.name; $("#fCat").value = p3.cat;
+        $("#fPrice").value = p3.price == null ? "" : p3.price;
+        $("#fUnit").value = p3.unit; $("#fStock").value = p3.stock; $("#fStatus").value = p3.status;
+        $("#fImg").value = p3.img; $("#fBadge").value = p3.badge || ""; $("#fDesc").value = p3.desc || "";
+        $("#saveProdBtn").textContent = "Simpan Perubahan";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+    var del = t.closest("[data-del]");
+    if (del) {
+      var p4 = byId(del.getAttribute("data-del"));
+      if (p4) {
+        pendingDelete = p4.id;
+        $("#confirmText").textContent = "Produk “" + p4.name + "” akan dihapus permanen dari katalog. Lanjutkan?";
+        $("#confirmDlg").showModal();
+      }
+      return;
+    }
+  });
+  $("#confirmCancel").addEventListener("click", function () { pendingDelete = null; $("#confirmDlg").close(); });
+  $("#confirmOk").addEventListener("click", function () {
+    if (pendingDelete) {
+      api("/api/admin", { token: token, action: "deleteProduct", id: pendingDelete })
+        .then(function (r) {
+          if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+          if (r.status === 200) {
+            products = r.data.products; renderAdminStats(); renderAdminList();
+            toast("Produk sudah dihapus.");
+          }
+        });
+      pendingDelete = null;
+    }
+    $("#confirmDlg").close();
+  });
+
+  /* ---------- konten halaman ---------- */
+  var CONTENT_FIELDS = [
+    ["hero", "kicker"], ["hero", "title"], ["hero", "titleEm"], ["hero", "lead"],
+    ["hero", "badgeTitle"], ["hero", "badgeText"],
+    ["tentang", "title"], ["tentang", "text"], ["tentang", "location"], ["tentang", "manager"],
+    ["lini", "title"], ["lini", "text"],
+    ["kemitraan", "title"], ["kemitraan", "text"],
+    ["contact", "address"], ["contact", "waDisplay"], ["contact", "waNumber"],
+    ["contact", "waLine"], ["contact", "email"], ["contact", "instagram"],
+    ["cod", "bandar"], ["cod", "luar"], ["cod", "full"],
+  ];
+  function fieldId(section, key) { return "c-" + section + "-" + key; }
+  function fillContentForm() {
+    if (!siteContent) return;
+    CONTENT_FIELDS.forEach(function (pair) {
+      var el = document.getElementById(fieldId(pair[0], pair[1]));
+      if (el && siteContent[pair[0]] && typeof siteContent[pair[0]][pair[1]] === "string") {
+        el.value = siteContent[pair[0]][pair[1]];
+      }
+    });
+  }
+  $("#contentForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var patch = {};
+    CONTENT_FIELDS.forEach(function (pair) {
+      var el = document.getElementById(fieldId(pair[0], pair[1]));
+      if (!el) return;
+      patch[pair[0]] = patch[pair[0]] || {};
+      patch[pair[0]][pair[1]] = el.value;
+    });
+    api("/api/admin", { token: token, action: "saveContent", content: patch })
+      .then(function (r) {
+        if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+        if (r.status !== 200) { showAlert("contentAlert", r.data.error || "Gagal menyimpan konten."); return; }
+        siteContent = r.data.content;
+        showAlert("contentAlert", "Konten halaman sudah disimpan dan langsung tampil di situs.");
+        toast("Konten halaman sudah disimpan.");
+      })
+      .catch(function () { showAlert("contentAlert", "Terjadi gangguan. Coba lagi."); });
+  });
+
+  /* ---------- ganti password ---------- */
+  $("#passForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var oldP = $("#pwOld").value, n1 = $("#pwNew1").value, n2 = $("#pwNew2").value;
+    if (n1.length < 8) { showAlert("passAlert", "Password baru minimal 8 karakter."); return; }
+    if (n1 !== n2) { showAlert("passAlert", "Konfirmasi password baru tidak sama."); return; }
+    api("/api/admin", { token: token, action: "changePassword", currentPassword: oldP, newPassword: n1, confirm: n2 })
+      .then(function (r) {
+        if (r.status === 401) { showAlert("passAlert", r.data.error || "Sesi berakhir. Masuk lagi."); return; }
+        if (r.status !== 200) { showAlert("passAlert", r.data.error || "Gagal mengganti password."); return; }
+        $("#passForm").reset();
+        showAlert("passAlert", "");
+        toast("Password sudah diganti.");
+      })
+      .catch(function () { showAlert("passAlert", "Terjadi gangguan. Coba lagi."); });
+  });
+
+  /* ---------- init ---------- */
+  (function init() {
+    if (!token) {
+      api("/api/auth", { action: "status" })
+        .then(function (r) {
+          if (r.data && r.data.needsSetup) {
+            $("#setupPanel").hidden = false;
+            $("#loginPanel").hidden = true;
+          } else {
+            $("#loginPanel").hidden = false;
+            if (r.data && r.data.locked) updateLockUI(true, r.data.retrySec || 900);
+          }
+          $("#logoutBtn").hidden = true;
+          $("#dashPanel").hidden = true;
+        })
+        .catch(function () { $("#loginPanel").hidden = false; });
+      return;
+    }
+    api("/api/auth", { action: "me", token: token })
+      .then(function (r) {
+        if (r.status === 200 && r.data.ok) {
+          username = r.data.username || "";
+          loadState();
+        } else {
+          needLogin("");
+          $("#loginPanel").hidden = false;
+        }
+      })
+      .catch(function () { $("#loginPanel").hidden = false; });
+  })();
+})();

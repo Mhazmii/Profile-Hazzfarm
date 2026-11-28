@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="/api/asset?f=logo.png" />
+  <title>Admin — Hazz Farm</title>
+  <meta name="description" content="Panel admin Hazz Farm: kelola produk, stok, dan konten halaman." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<!-- ADMIN -->
+  <div id="adminView">
+    <div class="admin-shell">
+      <div class="admin-top">
+        <span class="tile"><img src="/api/asset?f=logo.png" alt="Logo Hazz Farm" /></span>
+        <h1>Admin Hazz Farm</h1>
+        <div class="sp">
+          <a class="btn btn-ghost" href="/" id="backToSite">← Kembali ke Situs</a>
+          <button class="btn btn-danger" id="logoutBtn" type="button" hidden>Keluar</button>
+        </div>
+      </div>
+
+      <!-- buat akun admin pertama -->
+      <section class="panel" id="setupPanel" hidden>
+        <h2>Buat Akun Admin</h2>
+        <p class="hint">Ini pertama kalinya admin dibuka. Buat username dan password Anda sendiri — password minimal 8 karakter. Password tidak pernah disimpan apa adanya, hanya sidik hash-nya di server.</p>
+        <div class="alert err" id="setupAlert"></div>
+        <form id="setupForm" autocomplete="off">
+          <div class="field"><label for="suUser">Username</label><input id="suUser" type="text" autocomplete="username" required minlength="3" maxlength="30" placeholder="cth. hazmi" /></div>
+          <div class="field"><label for="suPass1">Password baru</label><input id="suPass1" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimal 8 karakter" /></div>
+          <div class="field"><label for="suPass2">Ulangi password</label><input id="suPass2" type="password" autocomplete="new-password" required minlength="8" placeholder="Ketik ulang password yang sama" /></div>
+          <button class="btn btn-brand" type="submit">Simpan Akun &amp; Masuk</button>
+        </form>
+      </section>
+
+      <!-- login -->
+      <section class="panel" id="loginPanel" hidden>
+        <h2>Masuk Admin</h2>
+        <p class="hint">Halaman ini khusus pengelola Hazz Farm. Masukkan username dan password untuk melanjutkan.</p>
+        <div class="alert err" id="loginAlert"></div>
+        <div class="alert warn" id="lockAlert"></div>
+        <form id="loginForm" autocomplete="off">
+          <div class="field"><label for="loginUser">Username</label><input id="loginUser" type="text" autocomplete="username" required placeholder="Username admin" /></div>
+          <div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="Password admin" /></div>
+          <button class="btn btn-brand" type="submit" id="loginBtn">Masuk</button>
+        </form>
+      </section>
+
+      <!-- dashboard -->
+      <div id="dashPanel" hidden>
+        <div class="astats" id="adminStats"></div>
+        <section class="panel">
+          <h2>Tambah / Ubah Produk</h2>
+          <p class="hint">Isi formulir untuk menambah produk baru, atau klik “Ubah” pada produk di bawah untuk mengeditnya. Kosongkan harga bila produk hanya bisa ditanya lewat WhatsApp.</p>
+          <div class="alert ok" id="formAlert"></div>
+          <form id="prodForm" autocomplete="off">
+            <input type="hidden" id="fId" />
+            <div class="form-grid">
+              <div class="field"><label for="fName">Nama produk *</label><input id="fName" required maxlength="60" placeholder="cth. Cabai Rawit" /></div>
+              <div class="field"><label for="fCat">Kategori *</label>
+                <select id="fCat"><option value="pertanian">Pertanian</option><option value="peternakan">Peternakan</option></select>
+              </div>
+              <div class="field"><label for="fPrice">Harga (Rp) — kosongkan bila via WhatsApp</label><input id="fPrice" type="number" min="0" step="500" placeholder="cth. 15000" /></div>
+              <div class="field"><label for="fUnit">Satuan *</label><input id="fUnit" required maxlength="20" placeholder="cth. kg, sisir, butir, buah" /></div>
+              <div class="field"><label for="fStock">Stok</label><input id="fStock" type="number" min="0" step="1" value="0" /></div>
+              <div class="field"><label for="fStatus">Status *</label>
+                <select id="fStatus"><option value="ready">Tersedia</option><option value="soon">Segera Hadir</option><option value="hidden">Disembunyikan</option></select>
+              </div>
+              <div class="field"><label for="fImg">Foto produk</label>
+                <select id="fImg">
+                  <option value="/api/asset?f=durian.jpg">Durian</option>
+                  <option value="/api/asset?f=alpukat.jpg">Alpukat</option>
+                  <option value="/api/asset?f=mangga.jpg">Mangga</option>
+                  <option value="/api/asset?f=pisang.jpg">Pisang</option>
+                  <option value="/api/asset?f=tomat.jpg">Tomat</option>
+                  <option value="/api/asset?f=terong.jpg">Terong</option>
+                  <option value="/api/asset?f=maggot.jpg">Maggot BSF</option>
+                  <option value="/api/asset?f=ayam.jpg">Ayam / Kandang</option>
+                  <option value="/api/asset?f=telur.jpg">Telur</option>
+                  <option value="/api/asset?f=kebun.jpg">Kebun</option>
+                  <option value="/api/asset?f=hero.jpg">Lahan Panen</option>
+                </select>
+              </div>
+              <div class="field"><label for="fBadge">Label khusus (opsional)</label><input id="fBadge" maxlength="24" placeholder="cth. Musiman" /></div>
+            </div>
+            <div class="field"><label for="fDesc">Deskripsi</label><textarea id="fDesc" rows="2" maxlength="220" placeholder="Satu-dua kalimat tentang produk ini"></textarea></div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+              <button class="btn btn-brand" type="submit" id="saveProdBtn">Simpan Produk</button>
+              <button class="btn btn-ghost" type="button" id="resetFormBtn">Bersihkan Formulir</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>Daftar Produk</h2>
+          <p class="hint">Atur stok dengan tombol + / −, sembunyikan produk yang sedang kosong, atau hapus produk yang sudah tidak dijual. Perubahan langsung tampil di katalog. Baris berwarna kuning berarti stok menipis (5 atau kurang).</p>
+          <div class="atoolbar">
+            <input type="search" id="adminSearch" placeholder="Cari produk di daftar…" aria-label="Cari produk di daftar admin" />
+            <select id="adminStatusFilter" aria-label="Filter status produk">
+              <option value="semua">Semua status</option>
+              <option value="ready">Tersedia</option>
+              <option value="soon">Segera Hadir</option>
+              <option value="hidden">Disembunyikan</option>
+            </select>
+            <button class="btn btn-ghost" type="button" id="exportCsvBtn">Unduh CSV Katalog</button>
+          </div>
+          <div id="adminList"></div>
+        </section>
+      
+        <section class="panel">
+          <h2>Ubah Konten Halaman</h2>
+          <p class="hint">Ubah teks yang tampil di situs — tanpa menyentuh kode. Perubahan langsung terlihat semua pengunjung setelah disimpan.</p>
+          <div class="alert ok" id="contentAlert"></div>
+          <form id="contentForm" autocomplete="off">
+            <h3 style="margin-top:1rem">Beranda (Hero)</h3>
+            <div class="form-grid">
+              <div class="field"><label for="c-hero-kicker">Teks kecil di atas judul</label><input id="c-hero-kicker" maxlength="120" /></div>
+              <div class="field"><label for="c-hero-title">Judul utama</label><input id="c-hero-title" maxlength="120" /></div>
+              <div class="field"><label for="c-hero-titleEm">Judul utama (bagian miring)</label><input id="c-hero-titleEm" maxlength="120" /></div>
+              <div class="field"><label for="c-hero-badgeTitle">Judul lencana panen</label><input id="c-hero-badgeTitle" maxlength="120" /></div>
+            </div>
+            <div class="field"><label for="c-hero-lead">Paragraf pembuka</label><textarea id="c-hero-lead" rows="2" maxlength="500"></textarea></div>
+            <div class="field"><label for="c-hero-badgeText">Teks lencana panen</label><input id="c-hero-badgeText" maxlength="200" /></div>
+            <h3 style="margin-top:1rem">Tentang Perusahaan</h3>
+            <div class="field"><label for="c-tentang-title">Judul</label><input id="c-tentang-title" maxlength="120" /></div>
+            <div class="field"><label for="c-tentang-text">Paragraf</label><textarea id="c-tentang-text" rows="3" maxlength="1000"></textarea></div>
+            <div class="form-grid">
+              <div class="field"><label for="c-tentang-location">Lokasi operasional</label><input id="c-tentang-location" maxlength="200" /></div>
+              <div class="field"><label for="c-tentang-manager">Pengelola</label><input id="c-tentang-manager" maxlength="80" /></div>
+            </div>
+            <h3 style="margin-top:1rem">Lini Bisnis &amp; Kemitraan</h3>
+            <div class="field"><label for="c-lini-title">Judul Lini Bisnis</label><input id="c-lini-title" maxlength="120" /></div>
+            <div class="field"><label for="c-lini-text">Paragraf Lini Bisnis</label><textarea id="c-lini-text" rows="2" maxlength="500"></textarea></div>
+            <div class="field"><label for="c-kemitraan-title">Judul Kemitraan</label><input id="c-kemitraan-title" maxlength="120" /></div>
+            <div class="field"><label for="c-kemitraan-text">Paragraf Kemitraan</label><textarea id="c-kemitraan-text" rows="2" maxlength="500"></textarea></div>
+            <h3 style="margin-top:1rem">Kontak &amp; COD</h3>
+            <div class="field"><label for="c-contact-address">Alamat &amp; ambil sendiri</label><textarea id="c-contact-address" rows="2" maxlength="300"></textarea></div>
+            <div class="form-grid">
+              <div class="field"><label for="c-contact-waDisplay">Nomor WhatsApp (tampil)</label><input id="c-contact-waDisplay" maxlength="30" /></div>
+              <div class="field"><label for="c-contact-waNumber">Nomor WhatsApp (untuk tautan, angka saja)</label><input id="c-contact-waNumber" maxlength="15" inputmode="numeric" /></div>
+              <div class="field"><label for="c-contact-email">Email</label><input id="c-contact-email" type="email" maxlength="80" /></div>
+              <div class="field"><label for="c-contact-instagram">Instagram</label><input id="c-contact-instagram" maxlength="40" /></div>
+            </div>
+            <div class="field"><label for="c-contact-waLine">Baris WhatsApp di kartu kontak</label><input id="c-contact-waLine" maxlength="200" /></div>
+            <div class="field"><label for="c-cod-bandar">Aturan COD Bandar</label><input id="c-cod-bandar" maxlength="200" /></div>
+            <div class="field"><label for="c-cod-luar">Aturan COD luar Bandar</label><input id="c-cod-luar" maxlength="200" /></div>
+            <div class="field"><label for="c-cod-full">Aturan COD lengkap (kartu kontak)</label><input id="c-cod-full" maxlength="300" /></div>
+            <button class="btn btn-brand" type="submit">Simpan Konten Halaman</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>Ganti Password</h2>
+          <div class="alert err" id="passAlert"></div>
+          <form id="passForm" autocomplete="off">
+            <div class="form-grid">
+              <div class="field"><label for="pwOld">Password lama</label><input id="pwOld" type="password" autocomplete="current-password" required /></div>
+              <div class="field"><label for="pwNew1">Password baru (min. 8 karakter)</label><input id="pwNew1" type="password" autocomplete="new-password" required minlength="8" /></div>
+              <div class="field"><label for="pwNew2">Ulangi password baru</label><input id="pwNew2" type="password" autocomplete="new-password" required minlength="8" /></div>
+            </div>
+            <button class="btn btn-brand" type="submit">Ganti Password</button>
+          </form>
+        </section>
+</div>
+    </div>
+  </div>
+<dialog class="confirm" id="confirmDlg">
+    <h3 id="confirmTitle">Hapus produk?</h3>
+    <p id="confirmText"></p>
+    <div class="row">
+      <button class="btn btn-ghost" id="confirmCancel" type="button">Batal</button>
+      <button class="btn btn-danger" id="confirmOk" type="button">Ya, Hapus</button>
+    </div>
+  </dialog>
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

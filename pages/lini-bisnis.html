@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="/api/asset?f=logo.png" />
+  <title>Lini Bisnis — Hazz Farm</title>
+  <meta name="description" content="Hazz Farm adalah usaha pertanian dan peternakan dari Bandar, Kabupaten Batang. Hasil kebun dan ternak segar, dipanen dan disiapkan sesuai pesanan." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body data-page="lini">
+<header class="site" id="siteHeader">
+    <div class="wrap nav">
+      <a class="brandmark" href="/" aria-label="Hazz Farm — beranda">
+        <span class="tile"><img src="/api/asset?f=logo.png" alt="Logo Hazz Farm" /></span>
+        <span><span class="bt">Hazz Farm</span><br /><span class="bs">Bandar · Batang</span></span>
+      </a>
+      <nav class="links" aria-label="Navigasi utama">
+        <a href="/">Beranda</a>
+        <a href="/pages/tentang.html">Tentang</a>
+        <a href="/pages/lini-bisnis.html">Lini Bisnis</a>
+        <a href="/pages/produk.html">Produk</a>
+        <a href="/pages/kemitraan.html">Kemitraan</a>
+        <a href="/pages/kontak.html">Kontak</a>
+      </nav>
+      <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav">Menu</button>
+      <button class="cartbtn" id="cartOpen" type="button" aria-haspopup="dialog">
+        Keranjang <span class="n" id="cartCount">0</span>
+      </button>
+    </div>
+    <div class="wrap">
+      <nav class="mnav" id="mnav" aria-label="Navigasi seluler">
+        <a href="/">Beranda</a>
+        <a href="/pages/tentang.html">Tentang</a>
+        <a href="/pages/lini-bisnis.html">Lini Bisnis</a>
+        <a href="/pages/produk.html">Produk</a>
+        <a href="/pages/kemitraan.html">Kemitraan</a>
+        <a href="/pages/kontak.html">Kontak</a>
+      </nav>
+    </div>
+  </header>
+
+
+  <div id="publicView">
+    <div class="ticker" aria-hidden="true">
+      <div class="track" id="tickerTrack"></div>
+    </div>
+
+    
+  <main>
+<div class="page active" data-page="lini">
+      <!-- LINI BISNIS -->
+      <section class="blk" id="lini">
+        <div class="wrap">
+          <p class="kicker rv">Lini Bisnis</p>
+          <h2 class="rv" data-content="lini.title">Dua divisi, satu siklus yang saling menghidupi.</h2>
+          <p class="sub rv" data-content="lini.text">Kotoran ternak kembali ke kebun sebagai pupuk, sisa panen dan maggot BSF menjadi pakan. Siklus tertutup ini yang membuat harga kami bisa tetap bersahabat tanpa mengorbankan kualitas.</p>
+          <div class="divisi">
+            <article class="div-card rv">
+              <h3>Divisi Pertanian</h3>
+              <p>Buah dan sayur musiman dari lahan Bandar — dipanen saat matang, bukan diperam lama di gudang.</p>
+              <ul id="listPertanian"></ul>
+            </article>
+            <article class="div-card rv d1">
+              <h3>Divisi Peternakan</h3>
+              <p>Ayam kampung umbaran, telur, dan budidaya maggot BSF untuk pakan ternak berprotein tinggi.</p>
+              <ul id="listPeternakan"></ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARA KERJA -->
+      <section class="blk alt">
+        <div class="wrap">
+          <p class="kicker rv">Cara Kami Bekerja</p>
+          <h2 class="rv">Dari lahan sampai ke tangan Anda, empat langkah.</h2>
+          <p class="sub rv">Tidak ada stok lama yang menunggu di rak. Sebagian besar produk baru dipanen atau disiapkan setelah pesanan masuk.</p>
+          <div class="steps">
+            <div class="step rv"><div class="num">1</div><h3>Tanam &amp; Rawat</h3><p>Komoditas ditanam bergilir mengikuti musim, dirawat dengan pupuk dari kandang kami sendiri.</p></div>
+            <div class="step rv d1"><div class="num">2</div><h3>Panen Sesuai Pesanan</h3><p>Pesanan masuk lewat WhatsApp, lalu kami petik dan siapkan di hari yang sama bila stok lahan memungkinkan.</p></div>
+            <div class="step rv d2"><div class="num">3</div><h3>Sortir &amp; Timbang</h3><p>Hasil panen disortir satu per satu. Yang tidak lolos standar tidak kami kirim, titik.</p></div>
+            <div class="step rv d3"><div class="num">4</div><h3>Antar atau Ambil Sendiri</h3><p>COD area Bandar dan sekitarnya, atau ambil langsung di lokasi kami di Desa Bandar.</p></div>
+          </div>
+        </div>
+      </section>
+
+      </div>
+  </main>
+<footer class="site" id="kontak">
+      <div class="wrap">
+        <div class="cols">
+          <div>
+            <span class="tile"><img src="/api/asset?f=logo.png" alt="Logo Hazz Farm" /></span>
+            <p>Perusahaan pertanian dan peternakan dari Bandar, Kabupaten Batang. Hasil kebun dan ternak segar, langsung dari sumbernya.</p>
+          </div>
+          <div>
+            <h3>Jelajahi</h3>
+            <ul>
+              <li><a href="#tentang">Tentang Perusahaan</a></li>
+              <li><a href="#lini">Lini Bisnis</a></li>
+              <li><a href="#produk">Produk &amp; Layanan</a></li>
+              <li><a href="#kemitraan">Kemitraan</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Hubungi Kami</h3>
+            <ul>
+              <li>Belakang Masjid Besar Babusalam,<br />Ds. Bandar, Kec. Bandar, Kab. Batang</li>
+              <li><a href="https://wa.me/6282313347664" target="_blank" rel="noopener">WhatsApp 0823-1334-7664</a></li>
+              <li><a href="mailto:<span data-content="contact.email">hazzfarm6@gmail.com</span>">hazzfarm6@gmail.com</a></li>
+              <li><a href="https://www.instagram.com/hazzfarm.id" target="_blank" rel="noopener">Instagram <span data-content="contact.instagram">@hazzfarm.id</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-base">
+          <span>© 2026 Hazz Farm — Bandar, Batang, Jawa Tengah.</span>
+          <span>Lele berenang, ayam bertelur, cabai pedas. Ini Hazz Farm.</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- CART DRAWER -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Keranjang belanja">
+    <header>
+      <h3>Keranjang Anda</h3>
+      <button class="xbtn" id="cartClose" type="button" aria-label="Tutup keranjang">✕</button>
+    </header>
+    <div class="items">
+      <div id="cartItems" style="display:flex;flex-direction:column;gap:1rem"></div>
+      <div class="cform">
+        <h4>Detail pemesanan</h4>
+        <div class="field"><label for="coName" style="font-weight:700;font-size:.9rem;display:block;margin-bottom:.3rem">Nama Anda</label><input id="coName" maxlength="60" placeholder="cth. Bu Sari" autocomplete="name" /></div>
+        <div class="field"><label for="coMethod" style="font-weight:700;font-size:.9rem;display:block;margin-bottom:.3rem">Cara penerimaan</label>
+          <select id="coMethod">
+            <option value="COD area Bandar">COD area Bandar &amp; sekitarnya</option>
+            <option value="Ambil sendiri di lokasi Hazz Farm">Ambil sendiri di lokasi Hazz Farm</option>
+            <option value="COD luar Bandar (min. Rp150.000 + ongkir)">COD luar Bandar (min. Rp150.000 + ongkir)</option>
+          </select>
+        </div>
+        <div class="field"><label for="coNote" style="font-weight:700;font-size:.9rem;display:block;margin-bottom:.3rem">Alamat / catatan (opsional)</label><textarea id="coNote" rows="2" maxlength="240" placeholder="cth. Antar ke rumah dekat balai desa, sore hari"></textarea></div>
+      </div>
+    </div>
+    <footer>
+      <div class="total"><span>Total</span><span id="cartTotal">Rp0</span></div>
+      <button class="clearbtn" id="clearCartBtn" type="button">Kosongkan keranjang</button>
+      <a class="btn btn-brand" id="checkoutBtn" href="#" target="_blank" rel="noopener" style="width:100%">Checkout via WhatsApp</a>
+      <p class="note">Stok dikonfirmasi ulang oleh kami di WhatsApp sebelum pesanan diproses.</p>
+    </footer>
+  </aside>
+
+  <a class="wafloat" href="https://wa.me/6282313347664?text=Halo%20Hazz%20Farm%2C%20saya%20mau%20bertanya%20tentang%20produk%20Anda." target="_blank" rel="noopener" aria-label="Chat WhatsApp Hazz Farm">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.8-2.9 1.1-3.3c.3-.4.7-.5.9-.5h.7c.2 0 .5-.1.8.6l1 2.4c.1.2.1.4 0 .6l-.5.7-.5.6c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.4 1.1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+  </a>
+
+  <dialog class="pdetail" id="pdDlg" aria-label="Detail produk">
+    <div class="pd-grid">
+      <div class="pimg"><img id="pdImg" src="/api/asset?f=hero.jpg" alt="Foto produk Hazz Farm" /><span class="tag" id="pdTag" hidden></span></div>
+      <div class="pd-body">
+        <button class="xbtn pd-close" id="pdClose" type="button" aria-label="Tutup detail produk">✕</button>
+        <div class="cat" id="pdCat" style="font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);font-weight:700"></div>
+        <h3 id="pdName"></h3>
+        <p id="pdDesc"></p>
+        <div class="stockline" id="pdStock"></div>
+        <div class="row"><div class="price" id="pdPrice"></div><span id="pdAction"></span></div>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
