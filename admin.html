@@ -13,10 +13,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body>
+<body class="admin-mode">
 <!-- ADMIN -->
   <div id="adminView">
     <div class="admin-shell">
+      <noscript><p class="alert warn show">Halaman admin butuh JavaScript aktif. Aktifkan JavaScript di browser Anda, lalu muat ulang halaman ini.</p></noscript>
+      <p class="admin-loading" id="adminLoading" role="status">Memuat panel admin…</p>
       <div class="admin-top">
         <span class="tile"><img src="/api/asset?f=logo.png" alt="Logo Hazz Farm" /></span>
         <h1>Admin Hazz Farm</h1>
@@ -39,8 +41,9 @@
         </form>
       </section>
 
-      <!-- login -->
-      <section class="panel" id="loginPanel" hidden>
+      <!-- login: tampil langsung sebagai tampilan awal (tanpa menunggu
+           API) — JS menukarnya ke setup/dashboard setelah status dicek -->
+      <section class="panel" id="loginPanel">
         <h2>Masuk Admin</h2>
         <p class="hint">Halaman ini khusus pengelola Hazz Farm. Masukkan username dan password untuk melanjutkan.</p>
         <div class="alert err" id="loginAlert"></div>

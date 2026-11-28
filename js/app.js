@@ -391,6 +391,33 @@
       if (pg) pg.classList.add("leaving");
       setTimeout(function(){ location.href = url; }, 250);
     });
+    /* ============ statistik: angka naik sekali saat terlihat ============
+       Hanya angka asli (2 lini bisnis, jumlah produk). Tanpa gerak,
+       langsung tulis angka akhir. */
+    (function countStats(){
+      var els = document.querySelectorAll("[data-count]");
+      if (!els.length) return;
+      if (reduceMQ.matches){
+        els.forEach(function (el) { el.textContent = el.getAttribute("data-count"); });
+        return;
+      }
+      if (!("IntersectionObserver" in window)) return;
+      var cio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var el = en.target; cio.unobserve(el);
+          var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+          var start = null;
+          (function tick(ts) {
+            if (start === null) start = ts;
+            var p = Math.min(1, (ts - start) / 1200);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(tick);
+          })(performance.now());
+        });
+      }, { threshold: 0.5 });
+      els.forEach(function (el) { cio.observe(el); });
+    })();
     loadData();
     setTimeout(safetyReveal, 80);
     setTimeout(safetyReveal, 420);

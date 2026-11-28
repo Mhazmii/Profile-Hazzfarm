@@ -375,9 +375,25 @@
 
   /* ---------- init ---------- */
   (function init() {
+    /* JS sudah jalan: hapus catatan "Memuat..." — form masuk sudah
+       tampil langsung di HTML, tidak menunggu API. */
+    var ld = $("#adminLoading"); if (ld) ld.remove();
+    /* Batas waktu: kalau status API tidak kembali dalam 5 detik
+       (sinyal lemot / fetch menggantung), tampilkan form masuk apa
+       adanya — halaman tidak boleh kosong. Fetch yang terlambat tetap
+       mengoreksi panel begitu jawabannya sampai. */
+    var settled = false;
+    var initTimer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      $("#loginPanel").hidden = false;
+      showAlert("loginAlert", "Koneksi lambat — form masuk ditampilkan apa adanya. Kalau gagal masuk, muat ulang halaman.");
+    }, 5000);
+    function done() { settled = true; clearTimeout(initTimer); }
     if (!token) {
       api("/api/auth", { action: "status" })
         .then(function (r) {
+          done();
           if (r.data && r.data.needsSetup) {
             $("#setupPanel").hidden = false;
             $("#loginPanel").hidden = true;
@@ -388,11 +404,12 @@
           $("#logoutBtn").hidden = true;
           $("#dashPanel").hidden = true;
         })
-        .catch(function () { $("#loginPanel").hidden = false; });
+        .catch(function () { done(); $("#loginPanel").hidden = false; });
       return;
     }
     api("/api/auth", { action: "me", token: token })
       .then(function (r) {
+        done();
         if (r.status === 200 && r.data.ok) {
           username = r.data.username || "";
           loadState();
@@ -401,6 +418,6 @@
           $("#loginPanel").hidden = false;
         }
       })
-      .catch(function () { $("#loginPanel").hidden = false; });
+      .catch(function () { done(); $("#loginPanel").hidden = false; });
   })();
 })();

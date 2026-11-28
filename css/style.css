@@ -581,3 +581,24 @@
 
 /* ---------- transisi antar dokumen (multi-page) ---------- */
 @view-transition { navigation: auto; }
+
+/* ---------- kinetic headline (hero): tiap baris judul naik dari
+   balik topengnya, berjenjang 120ms — satu momen pembuka, bukan
+   animasi yang sama di semua bagian ---------- */
+.hero h1 .kl{display:block;overflow:hidden}
+.hero h1 .kl>*{display:block;animation:klUp .7s cubic-bezier(.22,1,.36,1) both}
+.hero h1 .kl:nth-child(2)>*{animation-delay:.12s}
+@keyframes klUp{from{transform:translateY(110%)}to{transform:none}}
+
+/* ---------- permukaan browser: scrollbar bertema + angka tabular ---------- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg-soft)}
+::-webkit-scrollbar-thumb{background:var(--brand);border-radius:99px;border:2px solid var(--bg-soft)}
+.price,.stat b,.hs-meta #hsCount{font-variant-numeric:tabular-nums}
+
+/* ---------- admin: pesan "Memuat..." (dihapus JS saat init) ---------- */
+.admin-loading{color:var(--muted);text-align:center;padding:1rem 0 .4rem;margin:0}
+
+@media (prefers-reduced-motion: reduce){
+  .hero h1 .kl>*{animation:none}
+}
