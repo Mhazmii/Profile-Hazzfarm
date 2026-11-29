@@ -284,18 +284,39 @@
     /* ============ animasi scroll-reveal ============ */
     var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
       entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
-    }, {threshold:.05, rootMargin:"0px 0px 12% 0px"}) : null;
+    }, {threshold:.1, rootMargin:"0px 0px -8% 0px"}) : null;
     document.querySelectorAll(".rv").forEach(function(el){ if (io) io.observe(el); else el.classList.add("in"); });
     /* jaring pengaman per halaman: hanya elemen di halaman yang sedang aktif
        yang boleh ditampilkan — halaman lain menunggu giliran halamannya dibuka,
        jadi animasi reveal tidak lagi jalan semua sekaligus dalam satu scroll */
     function safetyReveal(){
+      /* hanya elemen yang benar-benar sudah terlihat di layar — versi lama
+         memakai innerHeight + 80 sehingga konten di bawah lipatan ikut
+         terbuka sebelum pengunjung scroll ke sana, lalu reveal-nya tidak
+         terlihat lagi saat di-scroll */
       document.querySelectorAll(".page.active .rv:not(.in)").forEach(function(el){
         var r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight + 80) el.classList.add("in");
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("in");
       });
     }
     setTimeout(safetyReveal, 1200);
+
+    /* ============ hero zoom: jalan saat foto hero benar-benar sudah
+       dimuat (bukan saat halaman dibuka) — kalau tidak, zoom habis
+       sebelum fotonya muncul di koneksi pelan. */
+    (function heroZoom(){
+      var bg = document.querySelector(".hero-bg");
+      var img = bg ? bg.querySelector("img") : null;
+      if (!bg || !img) return;
+      var done = false;
+      function start(){ if (done) return; done = true; bg.classList.add("zoom"); }
+      if (img.complete && img.naturalWidth) start();
+      else {
+        img.addEventListener("load", start);
+        img.addEventListener("error", start);
+        setTimeout(start, 1500); /* pengaman: tetap zoom walau event load terlewat */
+      }
+    })();
 
     /* ============ parallax + pinned horizontal scroll ============
        Keduanya digerakkan satu rAF dari event scroll, hanya transform
