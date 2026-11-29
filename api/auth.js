@@ -52,18 +52,6 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, token: makeToken(username), username });
     }
 
-    // SEMENTARA (hapus setelah dipakai): reset akun admin bila pemilik lupa
-    // username/password. Dijaga kunci sekali pakai di env ADMIN_RESET_KEY.
-    // Hanya menghapus akun admin + status kunci; produk & konten tidak disentuh.
-    if (action === 'reset') {
-      const key = process.env.ADMIN_RESET_KEY;
-      if (!key || body.key !== key) return json(res, 401, { error: 'Tidak diizinkan.' });
-      data.admin = null;
-      data.adminAuth = { failed: 0, lockedUntil: 0, lockLevel: 0 };
-      await saveData(data);
-      return json(res, 200, { ok: true, reset: true });
-    }
-
     if (action === 'login') {
       if (!data.admin) return json(res, 200, { needsSetup: true });
       const { a, locked, retrySec } = lockState(data);
