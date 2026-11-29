@@ -3,6 +3,47 @@
     "use strict";
     var WA = "6282313347664"; /* default; diganti nomor dari server bila ada */
 
+    /* ============ tema terang/gelap ============
+       Default terang; pilihan pengunjung disimpan di localStorage
+       ('hazz-theme') dan dipakai di semua halaman + admin. Web tidak
+       lagi mengikuti mode gelap HP otomatis. */
+    var THEME_KEY = "hazz-theme";
+    function currentTheme(){
+      try {
+        var t = localStorage.getItem(THEME_KEY);
+        return t === "dark" ? "dark" : "light";
+      } catch (e) { return "light"; }
+    }
+    function applyTheme(t){
+      document.documentElement.setAttribute("data-theme", t);
+      var m = document.querySelector('meta[name="color-scheme"]');
+      if (m) m.setAttribute("content", t);
+      var btns = document.querySelectorAll(".themebtn");
+      for (var i = 0; i < btns.length; i++){
+        var dark = t === "dark";
+        btns[i].setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+        btns[i].setAttribute("title", dark ? "Mode terang" : "Mode gelap");
+        var lab = btns[i].querySelector(".theme-label");
+        if (lab) lab.textContent = dark ? "Mode terang" : "Mode gelap";
+      }
+    }
+    function setTheme(t){
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      applyTheme(t);
+    }
+    applyTheme(currentTheme());
+    document.addEventListener("click", function (e){
+      var b = e.target && e.target.closest ? e.target.closest(".themebtn") : null;
+      if (!b) return;
+      setTheme(currentTheme() === "dark" ? "light" : "dark");
+      if (b.closest("#mnav")){
+        var mn = document.getElementById("mnav");
+        var mb = document.getElementById("menuBtn");
+        if (mn) mn.classList.remove("open");
+        if (mb) mb.setAttribute("aria-expanded", "false");
+      }
+    });
+
     /* ============ data dari server ============
        Produk & konten halaman diambil dari /api/public (database
        Vercel Blob) supaya perubahan admin langsung terlihat semua

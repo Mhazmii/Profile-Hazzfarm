@@ -4,6 +4,41 @@
 (function () {
   "use strict";
 
+  /* ============ tema terang/gelap ============
+     Default terang; pilihan disimpan di localStorage ('hazz-theme'),
+     kunci yang sama dengan situs publik supaya konsisten. Web tidak
+     lagi mengikuti mode gelap HP otomatis. */
+  var THEME_KEY = "hazz-theme";
+  function currentTheme() {
+    try {
+      var t = localStorage.getItem(THEME_KEY);
+      return t === "dark" ? "dark" : "light";
+    } catch (e) { return "light"; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (m) m.setAttribute("content", t);
+    var btns = document.querySelectorAll(".themebtn");
+    for (var i = 0; i < btns.length; i++) {
+      var dark = t === "dark";
+      btns[i].setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+      btns[i].setAttribute("title", dark ? "Mode terang" : "Mode gelap");
+      var lab = btns[i].querySelector(".theme-label");
+      if (lab) lab.textContent = dark ? "Mode terang" : "Mode gelap";
+    }
+  }
+  function setTheme(t) {
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    applyTheme(t);
+  }
+  applyTheme(currentTheme());
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".themebtn") : null;
+    if (!b) return;
+    setTheme(currentTheme() === "dark" ? "light" : "dark");
+  });
+
   var TOKEN_KEY = "hazz-admin-token";
   var token = null;
   try { token = localStorage.getItem(TOKEN_KEY) || null; } catch (e) {}

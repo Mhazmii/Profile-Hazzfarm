@@ -22,6 +22,29 @@
         --shadow:0 24px 48px rgba(14,45,22,.18);
         --radius:18px;
       }
+      /* Tema gelap HANYA sebagai pilihan (tombol di header), bukan
+         otomatis mengikuti mode HP. Nilai sama seperti tema gelap lama,
+         hijau gelap tanpa emas. Default selalu terang. */
+      html[data-theme="dark"]{
+        color-scheme: dark;
+        --bg:#0a1a0e;
+        --bg-soft:#0f2413;
+        --surface:#122619;
+        --surface-2:#162e1e;
+        --ink:#eef6e3;
+        --muted:#aec4a1;
+        --brand:#93d45f;
+        --brand-deep:#07160c;
+        --brand-btn:#2e8b4d;
+        --leaf:#9ede5f;
+        --leaf-soft:#1d3a22;
+        --line:#2a4632;
+        --warn:#9ede5f;
+        --warn-bg:#1d3a22;
+        --danger:#ff9d94;
+        --danger-bg:#3d1713;
+        --shadow:0 24px 48px rgba(0,0,0,.55);
+      }
       *{box-sizing:border-box}
       html{scroll-behavior:smooth;scroll-padding-top:96px}
       body{
@@ -375,6 +398,17 @@
       .mnav a:first-child{border-top:0}
       .mnav a.act{color:var(--brand)}
       @media (max-width:760px){.menubtn{display:inline-flex;align-items:center}.cartbtn{margin-left:.2rem}}
+      /* ---------- tombol ganti tema (terang/gelap) ---------- */
+      .themebtn{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;min-width:2.75rem;min-height:2.75rem;padding:0 .6rem;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;font-weight:700;transition:transform .15s ease-out,background-color .15s ease,border-color .15s ease,color .15s ease}
+      .themebtn:active{transform:scale(.96)}
+      .themebtn svg{width:1.2rem;height:1.2rem;flex:none}
+      .themebtn .ic-moon{display:none}
+      html[data-theme="dark"] .themebtn .ic-moon{display:block}
+      html[data-theme="dark"] .themebtn .ic-sun{display:none}
+      .mnav .themebtn{width:100%;justify-content:flex-start;border:0;border-top:1px dashed var(--line);border-radius:0;min-height:2.75rem;padding:.7rem .4rem}
+      /* Di HP tombol ikon di header disembunyikan; ganti tema lewat
+         baris "Mode gelap/terang" di dalam menu seluler. */
+      @media (max-width:760px){.nav>.themebtn{display:none}}
 
       /* ---------- peningkatan: toolbar katalog ---------- */
       .toolbar{display:grid;grid-template-columns:1fr 220px;gap:.7rem;margin-bottom:.9rem}
