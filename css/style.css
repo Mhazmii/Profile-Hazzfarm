@@ -228,8 +228,11 @@
       .profile table{width:100%;border-collapse:collapse;font-size:.95rem}
       .profile td{padding:.65rem 1.4rem;border-top:1px solid var(--line);vertical-align:top}
       .profile td:first-child{color:var(--muted);width:42%;font-weight:600}
-      .divisi{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+      .divisi{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+      @media (max-width:900px){.divisi{grid-template-columns:1fr 1fr}}
       @media (max-width:760px){.divisi{grid-template-columns:1fr}}
+      .cols2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+      @media (max-width:760px){.cols2{grid-template-columns:1fr}}
       .div-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:0;overflow:hidden;transition:transform .25s cubic-bezier(.22,1,.36,1)}
       .div-card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--shadow);opacity:0;transition:opacity .25s ease;pointer-events:none}
       .div-card:hover{transform:translateY(-4px)}
@@ -251,6 +254,7 @@
       }
       .step h3{font-size:1.08rem;margin-bottom:.35rem}
       .step p{color:var(--muted);margin:0;font-size:.94rem}
+      .step ol{margin:.2rem 0 0;padding-left:1.2rem;color:var(--muted);font-size:.94rem;display:grid;gap:.35rem}
 
       /* ---------- products ---------- */
       .filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.6rem}

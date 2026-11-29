@@ -199,6 +199,8 @@
       var coNote = $("#coNote").value.trim();
       if (coName) lines.push("Nama: " + coName);
       if (ids.length) lines.push("Cara penerimaan: " + $("#coMethod").value);
+      var coPay = $("#coPay");
+      if (coPay && ids.length) lines.push("Metode pembayaran: " + coPay.value);
       if (coNote) lines.push("Catatan: " + coNote);
       lines.push("Terima kasih.");
       $("#checkoutBtn").href = ids.length
@@ -222,6 +224,7 @@
     });
     ["coName","coNote"].forEach(function(id){ $("#"+id).addEventListener("input", renderCart); });
     $("#coMethod").addEventListener("change", renderCart);
+    var coPayEl = $("#coPay"); if (coPayEl) coPayEl.addEventListener("change", renderCart);
     $("#clearCartBtn").addEventListener("click", function(){
       if (!Object.keys(cart).length){ toast("Keranjang memang masih kosong."); return; }
       cart = {}; renderCart(); toast("Keranjang sudah dikosongkan.");
@@ -394,7 +397,7 @@
     var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
     (function markNav(){
       var page = document.body.getAttribute("data-page") || "beranda";
-      var map = {"/":"beranda","/pages/tentang.html":"tentang","/pages/lini-bisnis.html":"lini","/pages/produk.html":"produk","/pages/kemitraan.html":"kemitraan","/pages/kontak.html":"kontak","/index.html":"beranda"};
+      var map = {"/":"beranda","/pages/tentang.html":"tentang","/pages/lini-bisnis.html":"lini","/pages/produk.html":"produk","/pages/artikel.html":"artikel","/pages/kemitraan.html":"kemitraan","/pages/kontak.html":"kontak","/index.html":"beranda"};
       document.querySelectorAll("nav.links a, .mnav a").forEach(function(a){
         a.classList.toggle("act", map[a.getAttribute("href")] === page);
       });
