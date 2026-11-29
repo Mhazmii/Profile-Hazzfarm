@@ -6,7 +6,7 @@
    Arah (ui-ux-pro-max: Minimalism & Swiss, density 8, motion 3):
    padat, datar, hierarki jelas, tanpa bayangan besar. */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   --bg:#ffffff;
   --bg-soft:#e9f1d6;
   --surface:#ffffff;
@@ -25,27 +25,6 @@
   --danger-bg:#fdecea;
   --radius:12px;
   --shadow-sm:0 1px 3px rgba(14,45,22,.12);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0a1a0e;
-    --bg-soft:#0f2413;
-    --surface:#122619;
-    --surface-2:#162e1e;
-    --ink:#eef6e3;
-    --muted:#aec4a1;
-    --brand:#93d45f;
-    --brand-deep:#07160c;
-    --brand-btn:#2e8b4d;
-    --leaf:#9ede5f;
-    --leaf-soft:#1d3a22;
-    --line:#2a4632;
-    --warn:#9ede5f;
-    --warn-bg:#1d3a22;
-    --danger:#ff9d94;
-    --danger-bg:#3d1713;
-    --shadow-sm:0 1px 3px rgba(0,0,0,.5);
-  }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:auto}

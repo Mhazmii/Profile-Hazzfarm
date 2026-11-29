@@ -2,7 +2,7 @@
    Token: --brand hijau kebun, --leaf hijau daun muda.
    Semua class yang dipakai js/app.js dan HTML dipertahankan. */
 :root{
-        color-scheme: light dark;
+        color-scheme: light;
         --bg:#ffffff;
         --bg-soft:#e9f1d6;
         --surface:#ffffff;
@@ -21,27 +21,6 @@
         --danger-bg:#fdecea;
         --shadow:0 24px 48px rgba(14,45,22,.18);
         --radius:18px;
-      }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#0a1a0e;
-          --bg-soft:#0f2413;
-          --surface:#122619;
-          --surface-2:#162e1e;
-          --ink:#eef6e3;
-          --muted:#aec4a1;
-          --brand:#93d45f;
-          --brand-deep:#07160c;
-          --brand-btn:#2e8b4d;
-          --leaf:#9ede5f;
-          --leaf-soft:#1d3a22;
-          --line:#2a4632;
-          --warn:#9ede5f;
-          --warn-bg:#1d3a22;
-          --danger:#ff9d94;
-          --danger-bg:#3d1713;
-          --shadow:0 24px 48px rgba(0,0,0,.55);
-        }
       }
       *{box-sizing:border-box}
       html{scroll-behavior:smooth;scroll-padding-top:96px}
