@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body data-page="beranda">
+<div id="progress" aria-hidden="true"></div>
 <header class="site" id="siteHeader">
     <div class="wrap nav">
       <a class="brandmark" href="/" aria-label="Hazz Farm — beranda">
@@ -55,34 +56,31 @@
 <div class="page active" data-page="beranda">
       <!-- HERO -->
       <section class="hero">
-        <div class="wrap">
-          <div class="hero-panel">
-          <span class="orb orb-a" data-plx="-46" aria-hidden="true"></span>
-          <span class="orb orb-b" data-plx="34" aria-hidden="true"></span>
-          <div class="hero-grid">
+        <div class="hero-media" data-plx-host>
+          <div class="hero-bg"><img class="plx-img" data-plx="30" src="/api/asset?f=hero.jpg" alt="Petani memanen sayuran di lahan hijau Hazz Farm" fetchpriority="high" /></div>
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="wrap hero-content">
             <div class="rv in">
-              <p class="kicker" data-content="hero.kicker">Perusahaan pertanian &amp; peternakan — Batang, Jawa Tengah</p>
+              <p class="hero-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-content="hero.kicker">Perusahaan pertanian &amp; peternakan — Batang, Jawa Tengah</span></p>
               <h1><span class="kl"><span data-content="hero.title">Tumbuh dari tanah Bandar,</span></span> <em class="kl"><em data-content="hero.titleEm">dikelola sebagai perusahaan.</em></em></h1>
               <p class="lead" data-content="hero.lead">Hazz Farm menanam, memanen, dan memasarkan hasil kebun serta ternak dari Kecamatan Bandar, Kabupaten Batang — langsung dari lahan kami ke dapur, warung, dan mitra usaha Anda.</p>
               <div class="hero-cta">
                 <a class="btn btn-brand" href="/pages/produk.html" data-nav>Lihat Produk Kami</a>
                 <a class="btn btn-ghost" href="/pages/kemitraan.html" data-nav>Jadi Mitra / Reseller</a>
               </div>
-            </div>
-            <div class="hero-photo rv in d1">
-              <div class="frame" data-plx-host><img class="plx-img" data-plx="30" src="/api/asset?f=hero.jpg" alt="Petani memanen sayuran di lahan hijau Hazz Farm" fetchpriority="high" /></div>
               <div class="hero-badge" data-plx="-18">
                 <img src="/api/asset?f=logo.png" alt="" />
                 <span><b data-content="hero.badgeTitle">Panen segar, disiapkan sesuai pesanan</b><small data-content="hero.badgeText">Tidak disimpan lama — kualitas yang sampai tetap yang terbaik.</small></span>
               </div>
             </div>
           </div>
-          </div>
-          <div class="stats">
-            <div class="stat rv"><b data-count="2">2</b><span>Lini bisnis: pertanian &amp; peternakan</span></div>
-            <div class="stat rv d1"><b id="statProduk" data-count="9">9</b><span>Produk di katalog, termasuk yang segera hadir</span></div>
-            <div class="stat rv d2"><b>Bandar</b><span>Basis operasional di Kab. Batang</span></div>
-            <div class="stat rv d3"><b>COD</b><span>Area Bandar &amp; sekitarnya, tanpa minimal belanja</span></div>
+        </div>
+        <div class="wrap">
+          <div class="hero-facts">
+            <div class="fact rv"><b data-count="2">2</b><span>Lini bisnis: pertanian &amp; peternakan</span></div>
+            <div class="fact rv d1"><b id="statProduk" data-count="9">9</b><span>Produk di katalog, termasuk yang segera hadir</span></div>
+            <div class="fact rv d2"><b>Bandar</b><span>Basis operasional di Kab. Batang</span></div>
+            <div class="fact rv d3"><b>COD</b><span>Area Bandar &amp; sekitarnya, tanpa minimal belanja</span></div>
           </div>
         </div>
       </section>
@@ -92,7 +90,6 @@
         <div class="hscroll-pin">
           <div class="wrap hs-head">
             <div>
-              <p class="kicker">Galeri Lapangan</p>
               <h2>Dari lahan sampai panen, satu perjalanan.</h2>
               <p class="hs-hint">Terus scroll ke bawah — bagian ini menempel di layar (pinned) dan galerinya bergerak menyamping mengikuti scroll Anda.</p>
             </div>
