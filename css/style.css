@@ -669,3 +669,164 @@
 @media (prefers-reduced-motion: reduce){
   .hero h1 .kl>*{animation:none}
 }
+
+/* ---------- glossy: kilau kaca di atas dunia "Kebun hidup" ----------
+   Glass dipakai sebagai efek yang spesifik, bukan dekorasi tempelan:
+   - header, menu seluler, lencana hero, chip lokasi, panel fakta, drawer,
+     toast: frost sungguhan (backdrop-filter) di atas foto/konten.
+   - tombol + kartu produk: kilau specular (gradien + highlight dalam) —
+     backdrop-filter di atas warna datar tidak ada yang di-frost, jadi
+     tidak dipakai di sana.
+   Elemen ber-backdrop-filter dibatasi jumlahnya agar scroll tetap 60fps;
+   yang dianimasikan hanya transform/opacity, bukan radius blur. */
+header.site{
+  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+header.site::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+}
+/* tombol glossy: gradien kilau atas + highlight dalam + sapuan specular */
+.btn-brand,.addbtn,.cartbtn,.btn-leaf{
+  position:relative;overflow:hidden;isolation:isolate;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 48%);
+  box-shadow:0 12px 26px rgba(26,107,53,.32),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.12);
+}
+.btn-leaf{box-shadow:0 12px 26px rgba(124,194,66,.35),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.10)}
+.btn-brand::after,.addbtn::after,.cartbtn::after,.btn-leaf::after{
+  content:"";position:absolute;top:0;bottom:0;width:38%;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent);
+  transform:translateX(-220%) skewX(-18deg);
+  transition:transform .65s cubic-bezier(.22,1,.36,1);
+}
+.btn-brand:hover::after,.addbtn:hover::after,.cartbtn:hover::after,.btn-leaf:hover::after{transform:translateX(340%) skewX(-18deg)}
+/* lencana "stempel panen" + chip lokasi: kaca di atas foto hero */
+.hero-badge{
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(14px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.06);
+}
+.hero-loc{
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(12px) saturate(150%);
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.28);
+}
+/* panel fakta: kartu kaca yang menumpang di tepi bawah foto hero */
+.hero-facts{
+  position:relative;z-index:3;margin-top:-2.2rem;
+  background:color-mix(in srgb,var(--surface) 80%,transparent);
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  border-radius:22px;padding:1.25rem 1.4rem;
+  box-shadow:0 20px 44px rgba(14,45,22,.20),inset 0 1px 0 rgba(255,255,255,.55);
+}
+@media (max-width:760px){.hero-facts{margin-top:-1.6rem;padding:1rem 1.1rem}}
+/* kartu produk: kilau di atas foto + label kaca di atas foto */
+.card .ph::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 38%);
+}
+.card:hover .ph::after{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 46%)}
+.tag{
+  background:rgba(10,47,24,.72);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 6px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25);
+}
+/* drawer keranjang + toast: kaca gelap di atas konten halaman */
+.drawer{
+  background:color-mix(in srgb,var(--surface) 84%,transparent);
+  backdrop-filter:blur(20px) saturate(150%);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  border-left:1px solid rgba(255,255,255,.22);
+}
+.toast{
+  background:rgba(10,47,24,.80);
+  backdrop-filter:blur(12px) saturate(140%);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(255,255,255,.22);
+}
+/* pita ajakan (CTA) kaca di akhir beranda */
+.cta-glass{
+  position:relative;overflow:hidden;isolation:isolate;
+  display:flex;align-items:center;justify-content:space-between;gap:1.6rem;flex-wrap:wrap;
+  border-radius:28px;padding:2.2rem 2.4rem;color:#eaf3dc;
+  background:
+    radial-gradient(circle at 88% -20%,rgba(240,180,41,.28),transparent 46%),
+    radial-gradient(circle at 4% 120%,rgba(124,194,66,.30),transparent 44%),
+    linear-gradient(135deg,#0a2f18,#14532a 70%);
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 24px 48px rgba(14,45,22,.28),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.cta-glass::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 34%);
+}
+.cta-glass h2{color:#fff;font-size:clamp(1.6rem,3vw,2.2rem)}
+.cta-glass p{color:#c6d9ae;margin:.5rem 0 0;max-width:34rem}
+.cta-glass .hero-cta{flex:none}
+@media (max-width:760px){.cta-glass{padding:1.7rem 1.4rem;flex-direction:column;align-items:stretch}}
+/* ---------- menu seluler: tombol glossy + panel kaca mengambang ---------- */
+.menubtn{
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),var(--surface-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(14,45,22,.12);
+  gap:.5rem;
+}
+.menubtn svg{width:18px;height:18px;flex:none}
+.mnav.open{
+  display:block;margin:.5rem 0 .9rem;padding:.55rem;
+  background:color-mix(in srgb,var(--surface) 80%,transparent);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:20px;
+  box-shadow:0 18px 40px rgba(14,45,22,.22),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.mnav a{
+  display:flex;align-items:center;gap:.7rem;
+  min-height:3rem;padding:.8rem 1rem;border-radius:14px;border-top:0;
+}
+.mnav a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf);flex:none}
+.mnav a::after{
+  content:"";margin-left:auto;width:8px;height:8px;flex:none;
+  border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);
+}
+.mnav a:hover{background:var(--surface-2)}
+.mnav a.act{background:linear-gradient(90deg,var(--leaf-soft),var(--gold-soft));color:var(--brand)}
+.mnav a.act::after{border-color:var(--brand)}
+.mnav.open a{animation:mnavIn .35s cubic-bezier(.22,1,.36,1) both}
+.mnav.open a:nth-child(2){animation-delay:.04s}
+.mnav.open a:nth-child(3){animation-delay:.08s}
+.mnav.open a:nth-child(4){animation-delay:.12s}
+.mnav.open a:nth-child(5){animation-delay:.16s}
+.mnav.open a:nth-child(6){animation-delay:.20s}
+@keyframes mnavIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* ---------- fallback kaca: tanpa backdrop-filter / transparansi dikurangi ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  header.site{background:var(--bg)}
+  .hero-badge{background:#fff}
+  .hero-loc{background:rgba(6,22,12,.55)}
+  .hero-facts{background:var(--surface)}
+  .mnav.open{background:var(--surface)}
+  .drawer{background:var(--surface)}
+  .toast{background:var(--brand-deep)}
+}
+@media (prefers-reduced-transparency: reduce){
+  header.site,.hero-badge,.hero-loc,.hero-facts,.mnav.open,.drawer,.toast{backdrop-filter:none;-webkit-backdrop-filter:none}
+  header.site{background:var(--bg)}
+  .hero-badge{background:#fff}
+  .hero-loc{background:rgba(6,22,12,.6)}
+  .hero-facts{background:var(--surface)}
+  .mnav.open{background:var(--surface)}
+  .drawer{background:var(--surface)}
+  .toast{background:var(--brand-deep)}
+  .btn-brand::after,.addbtn::after,.cartbtn::after,.btn-leaf::after{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .btn-brand::after,.addbtn::after,.cartbtn::after,.btn-leaf::after{transition:none;transform:none}
+  .mnav.open a{animation:none}
+}
