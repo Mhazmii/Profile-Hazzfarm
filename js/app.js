@@ -270,8 +270,13 @@
       var list = articles.filter(function(a){ return a.status !== "hidden"; });
       if (!list.length) return;
       var delays = ["", " d1", " d2", " d3"];
+      // Nama file foto hanya yang cocok pola aman (sama seperti api/asset.js);
+      // tanpa foto, kartu tampil seperti biasa.
+      var imgRe = /^[a-z0-9][a-z0-9_-]*\.(jpg|jpeg|png|webp)$/;
       box.innerHTML = list.map(function(a, i){
-        return '<article class="step rv in' + (delays[i % 4] || "") + '"><h3>' + esc(a.title) + '</h3><p>' + esc(a.intro || "") + '</p></article>';
+        var imgHtml = (a.img && imgRe.test(a.img))
+          ? '<img class="artimg" src="/api/asset?f=' + encodeURIComponent(a.img) + '" alt="" loading="lazy" />' : "";
+        return '<article class="step rv in' + (delays[i % 4] || "") + '">' + imgHtml + '<h3>' + esc(a.title) + '</h3><p>' + esc(a.intro || "") + '</p></article>';
       }).join("");
     }
 

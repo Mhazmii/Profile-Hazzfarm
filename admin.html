@@ -135,6 +135,13 @@
             <div class="field"><label for="aStatus">Status *</label>
               <select id="aStatus"><option value="ready">Tampil</option><option value="hidden">Disembunyikan</option></select>
             </div>
+            <div class="field"><label for="aPhoto">Foto artikel (opsional)</label>
+              <input type="file" id="aPhoto" accept="image/jpeg,image/png,image/webp" />
+              <small class="hint">JPG, PNG, atau WebP, maks. 2 MB. Foto tampil di atas judul pada kartu artikel.</small>
+              <input type="hidden" id="aImg" />
+              <div id="aPhotoPrev" class="aprev"></div>
+              <button class="btn btn-ghost" type="button" id="aRemovePhoto" hidden style="margin-top:.5rem">Hapus foto</button>
+            </div>
             <div style="display:flex;gap:.6rem;flex-wrap:wrap">
               <button class="btn btn-brand" type="submit" id="saveArtBtn">Simpan Artikel</button>
               <button class="btn btn-ghost" type="button" id="resetArtFormBtn">Bersihkan Formulir</button>

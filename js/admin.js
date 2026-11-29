@@ -213,7 +213,8 @@
     if (!articles.length) { box.innerHTML = '<p style="color:var(--muted)">Belum ada artikel sama sekali. Tambahkan lewat formulir di atas.</p>'; return; }
     box.innerHTML = articles.map(function (a) {
       var pill = a.status === "hidden" ? '<span class="pill hiddenp">Disembunyikan</span>' : '<span class="pill">Tampil</span>';
-      return '<div class="arow">'
+      var thumb = a.img ? '<img src="/api/asset?f=' + esc(a.img) + '" alt="" />' : "";
+      return '<div class="arow">' + thumb
         + '<div class="inf"><b>' + esc(a.title) + "</b><small>" + esc(a.intro || "") + "</small></div>"
         + pill
         + '<span class="acts">'
@@ -223,9 +224,59 @@
         + "</span></div>";
     }).join("");
   }
+  /* ---------- foto artikel ---------- */
+  var artPhotoFile = null; // file baru yang dipilih, belum diunggah
+  var MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+  var PHOTO_TYPES = { "image/jpeg": 1, "image/png": 1, "image/webp": 1 };
+  function showArtPhotoPreview(src) {
+    var box = $("#aPhotoPrev"); if (!box) return;
+    box.innerHTML = src ? '<img src="' + esc(src) + '" alt="Pratinjau foto artikel" />' : "";
+    var rm = $("#aRemovePhoto"); if (rm) rm.hidden = !src;
+  }
+  function clearArtPhoto() {
+    artPhotoFile = null;
+    var input = $("#aPhoto"); if (input) input.value = "";
+    var img = $("#aImg"); if (img) img.value = "";
+    showArtPhotoPreview("");
+  }
+  $("#aPhoto").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) { artPhotoFile = null; return; }
+    if (!PHOTO_TYPES[f.type]) { toast("Foto harus JPG, PNG, atau WebP."); this.value = ""; artPhotoFile = null; return; }
+    if (f.size > MAX_PHOTO_BYTES) { toast("Foto terlalu besar (maks. 2 MB)."); this.value = ""; artPhotoFile = null; return; }
+    artPhotoFile = f;
+    // Pratinjau sebagai data: URL (diizinkan CSP img-src data:).
+    var rd = new FileReader();
+    rd.onload = function () { showArtPhotoPreview(rd.result); };
+    rd.readAsDataURL(f);
+  });
+  $("#aRemovePhoto").addEventListener("click", function () {
+    clearArtPhoto();
+    toast("Foto akan dihapus saat artikel disimpan.");
+  });
+  function uploadArtPhoto(file, articleId, oldFile) {
+    return new Promise(function (resolve, reject) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        var dataUrl = String(rd.result || "");
+        var comma = dataUrl.indexOf(",");
+        var b64 = comma >= 0 ? dataUrl.slice(comma + 1) : "";
+        api("/api/upload", { token: token, articleId: articleId, mime: file.type, data: b64, oldFile: oldFile || "" })
+          .then(function (r) {
+            if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); reject(new Error("sesi")); return; }
+            if (r.status !== 200 || !r.data.file) { reject(new Error(r.data.error || "Gagal mengunggah foto.")); return; }
+            resolve(r.data.file);
+          })
+          .catch(function () { reject(new Error("Gagal mengunggah foto.")); });
+      };
+      rd.onerror = function () { reject(new Error("Foto tidak bisa dibaca.")); };
+      rd.readAsDataURL(file);
+    });
+  }
   function resetArtForm() {
     $("#artForm").reset();
     $("#aId").value = ""; $("#aStatus").value = "ready";
+    clearArtPhoto();
     $("#saveArtBtn").textContent = "Simpan Artikel";
     showAlert("artAlert", "");
   }
@@ -234,24 +285,46 @@
     e.preventDefault();
     var title = $("#aTitle").value.trim();
     if (!title || title.length > 120) { toast("Judul artikel wajib diisi (maks. 120 karakter)."); return; }
-    var article = {
-      id: $("#aId").value || undefined,
-      title: title,
-      intro: $("#aIntro").value.trim().slice(0, 500),
-      status: $("#aStatus").value === "hidden" ? "hidden" : "ready",
-    };
-    api("/api/admin", { token: token, action: "saveArticle", article: article })
-      .then(function (r) {
-        if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
-        if (r.status !== 200) { toast(r.data.error || "Gagal menyimpan artikel."); return; }
-        articles = r.data.articles || articles;
-        renderArticleList();
-        var msg = $("#aId").value ? "Artikel sudah diperbarui." : "Artikel sudah ditambahkan.";
-        resetArtForm();
-        showAlert("artAlert", msg);
-        toast(msg);
-      })
-      .catch(function () { toast("Gagal menyimpan artikel."); });
+    var saveBtn = $("#saveArtBtn");
+    var articleId = $("#aId").value || ("a" + Date.now().toString(36));
+    var oldImg = $("#aImg").value || "";
+    function doSave(imgName) {
+      var article = {
+        id: articleId,
+        title: title,
+        intro: $("#aIntro").value.trim().slice(0, 500),
+        status: $("#aStatus").value === "hidden" ? "hidden" : "ready",
+        img: imgName || "",
+      };
+      api("/api/admin", { token: token, action: "saveArticle", article: article })
+        .then(function (r) {
+          saveBtn.disabled = false; saveBtn.textContent = "Simpan Artikel";
+          if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+          if (r.status !== 200) { toast(r.data.error || "Gagal menyimpan artikel."); return; }
+          articles = r.data.articles || articles;
+          renderArticleList();
+          var msg = $("#aId").value ? "Artikel sudah diperbarui." : "Artikel sudah ditambahkan.";
+          resetArtForm();
+          showAlert("artAlert", msg);
+          toast(msg);
+        })
+        .catch(function () {
+          saveBtn.disabled = false; saveBtn.textContent = "Simpan Artikel";
+          toast("Gagal menyimpan artikel.");
+        });
+    }
+    // Foto baru diunggah dulu, baru artikel disimpan dengan nama file-nya.
+    if (artPhotoFile) {
+      saveBtn.disabled = true; saveBtn.textContent = "Mengunggah foto…";
+      uploadArtPhoto(artPhotoFile, articleId, oldImg)
+        .then(function (file) { doSave(file); })
+        .catch(function (err) {
+          saveBtn.disabled = false; saveBtn.textContent = "Simpan Artikel";
+          if (err && err.message !== "sesi") toast(err.message || "Gagal mengunggah foto.");
+        });
+    } else {
+      doSave(oldImg);
+    }
   });
 
   /* ---------- formulir produk ---------- */
@@ -384,6 +457,10 @@
       if (a3) {
         $("#aId").value = a3.id; $("#aTitle").value = a3.title;
         $("#aIntro").value = a3.intro || ""; $("#aStatus").value = a3.status;
+        artPhotoFile = null;
+        var aPhotoInput = $("#aPhoto"); if (aPhotoInput) aPhotoInput.value = "";
+        $("#aImg").value = a3.img || "";
+        showArtPhotoPreview(a3.img ? "/api/asset?f=" + a3.img : "");
         $("#saveArtBtn").textContent = "Simpan Perubahan";
         showAdminTab("artikel");
         window.scrollTo({ top: 0, behavior: "smooth" });

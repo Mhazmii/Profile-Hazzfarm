@@ -3,10 +3,10 @@
 // diakses publik langsung dari store privat, jadi fungsi ini mengambilnya
 // dengan token server lalu meneruskannya ke browser dengan cache panjang
 // (nama file tidak pernah berubah isinya).
-import { blobToken } from '../lib/store.js';
+import { blobToken, ASSET_BLOB_HOST } from '../lib/store.js';
 
 const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
-const STORE_HOST = 'b1bmqtmqpjxuiwym.private.blob.vercel-storage.com';
+const STORE_HOST = ASSET_BLOB_HOST;
 
 export default async function handler(req, res) {
   try {

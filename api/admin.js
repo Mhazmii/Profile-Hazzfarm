@@ -5,7 +5,18 @@ import {
   getData, saveData, json, readJsonBody,
   newSalt, hashPassword, verifyPassword, verifyTokenFull,
   validProduct, validContentPatch, validArticle, cleanStr, MAX_STOCK,
+  blobToken, assetBlobUrl,
 } from '../lib/store.js';
+
+// Hapus blob foto artikel bila sudah tidak dipakai lagi (diganti/dihapus).
+// Best-effort: gagal hapus tidak menggagalkan aksi admin.
+async function deleteArticlePhoto(file) {
+  if (!file) return;
+  try {
+    const { del } = await import('@vercel/blob');
+    await del(assetBlobUrl(file), { token: blobToken() });
+  } catch { /* abaikan */ }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak diizinkan' });
@@ -73,17 +84,22 @@ export default async function handler(req, res) {
       if (!a) return json(res, 400, { error: 'Data artikel tidak valid.' });
       if (!Array.isArray(data.articles)) data.articles = [];
       const i = data.articles.findIndex((x) => x.id === a.id);
+      const oldImg = i >= 0 ? (data.articles[i].img || '') : '';
       if (i >= 0) data.articles[i] = a;
       else data.articles.push(a);
       await saveData(data);
+      // Foto lama sudah tidak dipakai lagi (diganti / dihapus) → bersihkan blob-nya.
+      if (oldImg && oldImg !== a.img) await deleteArticlePhoto(oldImg);
       return json(res, 200, { ok: true, articles: data.articles });
     }
 
     if (action === 'deleteArticle') {
       const id = cleanStr(body.id, 40);
       if (!Array.isArray(data.articles)) data.articles = [];
+      const gone = data.articles.find((x) => x.id === id);
       data.articles = data.articles.filter((x) => x.id !== id);
       await saveData(data);
+      if (gone && gone.img) await deleteArticlePhoto(gone.img);
       return json(res, 200, { ok: true, articles: data.articles });
     }
 
