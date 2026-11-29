@@ -76,8 +76,7 @@
       /* ---------- header ---------- */
       header.site{
         position:sticky;top:0;z-index:60;
-        background:color-mix(in srgb,var(--bg) 86%,transparent);
-        backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+        background:var(--bg);
         border-bottom:1px solid var(--line);
       }
       .nav{display:flex;align-items:center;gap:1rem;padding:.6rem 0}
@@ -250,6 +249,7 @@
       }
       .step h3{font-size:1.08rem;margin-bottom:.35rem}
       .step p{color:var(--muted);margin:0;font-size:.94rem}
+      .step .artimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:calc(var(--radius) - .45rem);margin-bottom:.9rem;background:var(--leaf-soft)}
       .step ol{margin:.2rem 0 0;padding-left:1.2rem;color:var(--muted);font-size:.94rem;display:grid;gap:.35rem}
 
       /* ---------- products ---------- */
@@ -389,7 +389,7 @@
       header.site::after{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 12px 32px rgba(15,40,20,.16);opacity:0;transition:opacity .25s ease;pointer-events:none}
       header.site.scrolled::after{opacity:1}
       nav.links a.act{background:var(--leaf-soft);color:var(--brand)}
-      .menubtn{display:none;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font-weight:700;cursor:pointer;min-height:2.6rem;margin-left:auto}
+      .menubtn{display:none;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font-weight:700;cursor:pointer;min-height:2.6rem;margin-left:auto}
       .mnav{display:none;border-top:1px solid var(--line);padding:.6rem 0 .9rem}
       .mnav.open{display:block}
       .mnav a{display:block;color:var(--ink);text-decoration:none;font-weight:700;padding:.7rem .4rem;border-top:1px dashed var(--line);min-height:2.75rem}
@@ -683,9 +683,7 @@
    Elemen ber-backdrop-filter dibatasi jumlahnya agar scroll tetap 60fps;
    yang dianimasikan hanya transform/opacity, bukan radius blur. */
 header.site{
-  background:color-mix(in srgb,var(--bg) 72%,transparent);
-  backdrop-filter:blur(18px) saturate(160%);
-  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  background:var(--bg);
 }
 header.site::before{
   content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
