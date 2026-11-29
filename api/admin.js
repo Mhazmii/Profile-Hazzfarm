@@ -3,8 +3,8 @@
 // halaman saja tidak cukup.
 import {
   getData, saveData, json, readJsonBody,
-  newSalt, hashPassword, verifyPassword, verifyToken,
-  validProduct, validContentPatch, cleanStr,
+  newSalt, hashPassword, verifyPassword, verifyTokenFull,
+  validProduct, validContentPatch, cleanStr, MAX_STOCK,
 } from '../lib/store.js';
 
 export default async function handler(req, res) {
@@ -18,10 +18,14 @@ export default async function handler(req, res) {
 
   try {
     const data = await getData();
-    const username = verifyToken(body.token);
-    if (!username || !data.admin || username !== data.admin.username) {
+    const t = verifyTokenFull(body.token);
+    // Token harus sah, milik admin saat ini, DAN versinya cocok — ganti
+    // password menaikkan versi sehingga sesi lama langsung tidak berlaku.
+    if (!t || !data.admin || t.username !== data.admin.username
+      || t.tokenVersion !== (data.admin.tokenVersion || 0)) {
       return json(res, 401, { error: 'Sesi admin tidak valid atau sudah berakhir.' });
     }
+    const username = t.username;
 
     const action = body.action;
 
@@ -50,7 +54,7 @@ export default async function handler(req, res) {
       const id = cleanStr(body.id, 40);
       const p = data.products.find((x) => x.id === id);
       if (!p) return json(res, 404, { error: 'Produk tidak ditemukan.' });
-      p.stock = Math.max(0, p.stock + Math.trunc(Number(body.delta) || 0));
+      p.stock = Math.min(MAX_STOCK, Math.max(0, p.stock + Math.trunc(Number(body.delta) || 0)));
       await saveData(data);
       return json(res, 200, { ok: true, products: data.products });
     }
@@ -82,6 +86,8 @@ export default async function handler(req, res) {
       const salt = newSalt();
       data.admin.salt = salt;
       data.admin.hash = hashPassword(next, salt);
+      // Matikan semua sesi yang sedang berjalan (termasuk perangkat lain).
+      data.admin.tokenVersion = (data.admin.tokenVersion || 0) + 1;
       await saveData(data);
       return json(res, 200, { ok: true });
     }

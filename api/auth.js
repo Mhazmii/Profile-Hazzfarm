@@ -5,11 +5,15 @@
 // - Pesan gagal selalu sama, tanpa petunjuk apakah username atau password yang salah.
 import {
   getData, saveData, json, readJsonBody,
-  newSalt, hashPassword, verifyPassword, makeToken, verifyToken,
+  newSalt, hashPassword, verifyPassword, makeToken, verifyTokenFull,
   LOCK_SCHEDULE_MIN, cleanStr,
 } from '../lib/store.js';
 
 const GENERIC_FAIL = 'Username atau password salah.';
+
+// Hash palsu untuk login yang username-nya tidak ada — scrypt tetap dijalankan
+// supaya waktu respons tidak membocorkan apakah username-nya benar.
+const DUMMY_HASH = hashPassword('__hazz-farm-tidak-ada__', '0'.repeat(32));
 
 function lockState(data) {
   const a = data.adminAuth || { failed: 0, lockedUntil: 0, lockLevel: 0 };
@@ -46,10 +50,10 @@ export default async function handler(req, res) {
       if (password.length < 8) return json(res, 400, { error: 'Password minimal 8 karakter.' });
       if (password !== confirm) return json(res, 400, { error: 'Konfirmasi password tidak sama.' });
       const salt = newSalt();
-      data.admin = { username, salt, hash: hashPassword(password, salt), createdAt: new Date().toISOString() };
+      data.admin = { username, salt, hash: hashPassword(password, salt), createdAt: new Date().toISOString(), tokenVersion: 0 };
       data.adminAuth = { failed: 0, lockedUntil: 0, lockLevel: 0 };
       await saveData(data);
-      return json(res, 200, { ok: true, token: makeToken(username), username });
+      return json(res, 200, { ok: true, token: makeToken(username, 0), username });
     }
 
     if (action === 'login') {
@@ -58,8 +62,14 @@ export default async function handler(req, res) {
       if (locked) return json(res, 423, { error: 'Terlalu banyak percobaan masuk. Coba lagi nanti.', retrySec });
       const username = cleanStr(body.username, 30);
       const password = typeof body.password === 'string' ? body.password : '';
-      const ok = username === data.admin.username
-        && verifyPassword(password, data.admin.salt, data.admin.hash);
+      // Selalu jalankan scrypt sekalipun username salah / akun belum ada,
+      // supaya waktu respons tidak membocorkan apakah username-nya benar.
+      const passOk = verifyPassword(
+        password,
+        data.admin ? data.admin.salt : '0'.repeat(32),
+        data.admin ? data.admin.hash : DUMMY_HASH,
+      );
+      const ok = !!data.admin && username === data.admin.username && passOk;
       if (!ok) {
         a.failed = (a.failed || 0) + 1;
         if (a.failed >= 5) {
@@ -77,15 +87,16 @@ export default async function handler(req, res) {
       }
       data.adminAuth = { failed: 0, lockedUntil: 0, lockLevel: 0 };
       await saveData(data);
-      return json(res, 200, { ok: true, token: makeToken(data.admin.username), username: data.admin.username });
+      return json(res, 200, { ok: true, token: makeToken(data.admin.username, data.admin.tokenVersion || 0), username: data.admin.username });
     }
 
     if (action === 'me') {
-      const u = verifyToken(body.token);
-      if (!u || !data.admin || u !== data.admin.username) {
+      const t = verifyTokenFull(body.token);
+      if (!t || !data.admin || t.username !== data.admin.username
+        || t.tokenVersion !== (data.admin.tokenVersion || 0)) {
         return json(res, 401, { error: 'Sesi tidak valid atau sudah berakhir.' });
       }
-      return json(res, 200, { ok: true, username: u });
+      return json(res, 200, { ok: true, username: t.username });
     }
 
     return json(res, 400, { error: 'Aksi tidak dikenal.' });
