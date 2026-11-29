@@ -1,0 +1,222 @@
+/* Admin Hazz Farm — stylesheet khusus admin, ringan.
+   Alasan ada file ini: admin sebelumnya memuat seluruh css/style.css
+   (±51 KB: hero, galeri, ticker, glossy, animasi halaman publik) padahal
+   admin tidak memakai satu pun. File ini hanya berisi yang dipakai
+   admin.html + js/admin.js, dengan token yang sama (hijau + emas panen).
+   Arah (ui-ux-pro-max: Minimalism & Swiss, density 8, motion 3):
+   padat, datar, hierarki jelas, tanpa bayangan besar. */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7ea;
+  --bg-soft:#e9f1d6;
+  --surface:#ffffff;
+  --surface-2:#eef4df;
+  --ink:#132a1b;
+  --muted:#4d6152;
+  --brand:#1a6b35;
+  --brand-deep:#0a2f18;
+  --brand-btn:#1a6b35;
+  --leaf:#7cc242;
+  --leaf-soft:#e0f1c6;
+  --line:#d3dfba;
+  --gold:#e3a008;
+  --gold-soft:#fdf3d7;
+  --warn:#b45309;
+  --warn-bg:#fdf0dd;
+  --danger:#b3261e;
+  --danger-bg:#fdecea;
+  --radius:12px;
+  --shadow-sm:0 1px 3px rgba(14,45,22,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1a0e;
+    --bg-soft:#0f2413;
+    --surface:#122619;
+    --surface-2:#162e1e;
+    --ink:#eef6e3;
+    --muted:#aec4a1;
+    --brand:#93d45f;
+    --brand-deep:#07160c;
+    --brand-btn:#2e8b4d;
+    --leaf:#9ede5f;
+    --leaf-soft:#1d3a22;
+    --line:#2a4632;
+    --gold:#f0b429;
+    --gold-soft:#3a2f10;
+    --warn:#f0b269;
+    --warn-bg:#3a2a12;
+    --danger:#ff9d94;
+    --danger-bg:#3d1713;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:"Bricolage Grotesque","Archivo",sans-serif;line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+img{max-width:100%;display:block}
+a{color:var(--brand)}
+button,[role="button"],select,summary,input,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:6px}
+::selection{background:var(--leaf-soft);color:var(--ink)}
+
+/* ---------- kerangka ---------- */
+.admin-shell{max-width:960px;margin:0 auto;padding:0 16px 3rem}
+.admin-loading{color:var(--muted);text-align:center;padding:.8rem 0 .2rem;margin:0;font-size:.92rem}
+
+/* header ramping (tidak menempel: tinggi berubah di HP, jadi hanya
+   tab yang menempel supaya tidak saling menutup) */
+.admin-top{
+  display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;
+  margin:0 -16px;padding:.7rem 16px;
+  background:var(--bg);border-bottom:1px solid var(--line);
+}
+.admin-top .tile{background:#fff;border:1px solid var(--line);border-radius:9px;padding:3px 6px;display:flex;flex:none}
+.admin-top img{height:28px;width:auto}
+.admin-top h1{font-size:1.2rem}
+.admin-top h1 small{display:block;font-family:"Archivo",sans-serif;font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:0}
+.admin-top .sp{margin-left:auto;display:flex;gap:.45rem;flex-wrap:wrap}
+
+/* ---------- tab dashboard (progressive disclosure) ---------- */
+.atabs{
+  position:sticky;top:0;z-index:29;
+  display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;
+  margin:0 -16px;padding:.55rem 16px;
+  background:var(--bg);border-bottom:1px solid var(--line);
+}
+.atabs::-webkit-scrollbar{display:none}
+.atab{
+  flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:.45rem .95rem;font-weight:700;font-size:.9rem;
+  cursor:pointer;min-height:2.6rem;white-space:nowrap;
+}
+.atab[aria-selected="true"]{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+.atab .cnt{
+  display:inline-block;min-width:1.3rem;padding:0 .3rem;margin-left:.35rem;
+  border-radius:99px;background:var(--surface-2);color:var(--brand);
+  font-size:.78rem;line-height:1.3rem;text-align:center;vertical-align:1px;
+}
+.atab[aria-selected="true"] .cnt{background:rgba(255,255,255,.22);color:#fff}
+
+/* ---------- panel: datar, ringkas ---------- */
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1rem 1.1rem;margin-bottom:.9rem;content-visibility:auto;contain-intrinsic-size:auto 480px;
+}
+.panel h2{font-size:1.15rem;margin-bottom:.3rem}
+.panel h2::after{content:"";display:block;width:34px;height:3px;border-radius:99px;margin-top:.45rem;background:linear-gradient(90deg,var(--leaf),var(--gold))}
+.panel p.hint{color:var(--muted);margin:.2rem 0 .9rem;font-size:.9rem}
+.panel.auth{max-width:480px;margin:1.4rem auto}
+
+/* statistik: ringkas, tanpa kartu raksasa */
+.astats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.9rem 0}
+@media (max-width:760px){.astats{grid-template-columns:repeat(2,1fr)}}
+.astat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .9rem}
+.astat b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;display:block;line-height:1.1;color:var(--brand)}
+.astat span{color:var(--muted);font-size:.82rem;line-height:1.35;display:block}
+.astat.warnstat b{color:var(--warn)}
+
+/* ---------- tombol ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  border:0;cursor:pointer;text-decoration:none;font-weight:700;
+  padding:.55rem 1.05rem;border-radius:999px;min-height:2.6rem;font-size:.93rem;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease-out;
+}
+.btn:active{transform:scale(.97)}
+.btn-brand{background:var(--brand-btn);color:#fff}
+.btn-brand:hover{filter:brightness(1.08)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--brand)}
+.btn-danger{background:var(--danger-bg);color:var(--danger)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- form: padat ---------- */
+.field{margin-bottom:.75rem}
+.field label{display:block;font-weight:700;font-size:.88rem;margin-bottom:.3rem}
+.field input,.field select,.field textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);
+  color:var(--ink);padding:.55rem .7rem;min-height:2.6rem;
+}
+.field textarea{min-height:0;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--leaf);outline-offset:1px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 .9rem}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+
+/* grup lipat di form konten (progressive disclosure tanpa JS) */
+.cgroup{border:1px solid var(--line);border-radius:10px;margin-bottom:.7rem;overflow:hidden}
+.cgroup summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5rem;
+  padding:.65rem .85rem;font-weight:700;font-size:.95rem;background:var(--surface-2);
+  min-height:2.75rem;
+}
+.cgroup summary::-webkit-details-marker{display:none}
+.cgroup summary::after{content:"›";margin-left:auto;font-size:1.2rem;line-height:1;color:var(--brand);transition:transform .18s ease}
+.cgroup[open ] summary::after{transform:rotate(90deg)}
+.cgroup .cbody{padding:.85rem .85rem .2rem;border-top:1px solid var(--line)}
+.cgroup h3{font-size:1rem;margin:0}
+
+/* ---------- alert ---------- */
+.alert{border-radius:10px;padding:.65rem .85rem;font-size:.9rem;margin-bottom:.8rem;display:none}
+.alert.show{display:block}
+.alert.err{background:var(--danger-bg);color:var(--danger)}
+.alert.warn{background:var(--warn-bg);color:var(--warn)}
+.alert.ok{background:var(--leaf-soft);color:var(--brand)}
+
+/* ---------- daftar produk: baris rapat ---------- */
+.atoolbar{display:grid;grid-template-columns:1fr 180px auto;gap:.6rem;margin-bottom:.5rem}
+@media (max-width:640px){.atoolbar{grid-template-columns:1fr}}
+.atoolbar input,.atoolbar select{
+  width:100%;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:.5rem .9rem;min-height:2.6rem;
+}
+.arow{display:flex;gap:.7rem;align-items:center;padding:.6rem 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.arow img{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none}
+.arow .inf{flex:1;min-width:140px}
+.arow .inf b{display:block;font-size:.95rem}
+.arow .inf small{color:var(--muted);font-size:.83rem}
+.arow .acts{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.arow.low{background:var(--warn-bg);border-radius:9px;padding-left:.5rem;padding-right:.5rem}
+.pill{font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;background:var(--leaf-soft);color:var(--brand);white-space:nowrap}
+.pill.soon{background:var(--warn-bg);color:var(--warn)}
+.pill.hiddenp{background:var(--danger-bg);color:var(--danger)}
+.pill.lowp{background:var(--warn-bg);color:var(--warn)}
+.mini{
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:.4rem .8rem;font-weight:700;cursor:pointer;min-height:2.4rem;font-size:.86rem;
+}
+.mini:hover{border-color:var(--brand)}
+.mini.danger{color:var(--danger)}
+.stockctl{display:inline-flex;align-items:center;gap:.15rem}
+.stockctl button{
+  width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--surface-2);color:var(--ink);cursor:pointer;font-weight:800;font-size:1rem;
+}
+.stockctl button:active{transform:scale(.94)}
+.stockctl output{min-width:3.2rem;text-align:center;font-weight:700;font-size:.9rem}
+
+/* ---------- dialog konfirmasi + toast ---------- */
+dialog.confirm{
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);
+  padding:1.3rem;max-width:400px;width:92vw;box-shadow:0 18px 40px rgba(0,0,0,.28);
+}
+dialog.confirm::backdrop{background:rgba(8,20,10,.55)}
+dialog.confirm h3{margin-bottom:.4rem}
+dialog.confirm p{color:var(--muted);margin:.2rem 0 0}
+dialog.confirm .row{display:flex;gap:.55rem;justify-content:flex-end;margin-top:1.1rem;flex-wrap:wrap}
+.toast{
+  position:fixed;left:50%;bottom:1.2rem;z-index:120;transform:translate(-50%,140%);
+  background:var(--brand-deep);color:#eef6e3;padding:.7rem 1.15rem;border-radius:999px;
+  font-weight:600;font-size:.92rem;box-shadow:0 12px 28px rgba(0,0,0,.3);
+  opacity:0;transition:transform .22s ease-out,opacity .2s ease;max-width:92vw;text-align:center;
+  pointer-events:none;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}

@@ -53,6 +53,21 @@
     if (!hasToken) { $("#loginPanel").hidden = false; return; }
     $("#dashPanel").hidden = false;
   }
+
+  /* ---------- tab dashboard (hanya tampilan: satu bagian terlihat,
+     sisanya disembunyikan supaya halaman tidak terasa panjang) ---------- */
+  function showAdminTab(name) {
+    document.querySelectorAll("[data-atab]").forEach(function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-atab") === name ? "true" : "false");
+    });
+    document.querySelectorAll("[data-apane]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-apane") !== name;
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-atab]") : null;
+    if (b) showAdminTab(b.getAttribute("data-atab"));
+  });
   function updateLockUI(locked, retrySec) {
     var btn = $("#loginBtn");
     if (locked) {
@@ -154,6 +169,7 @@
       + '<div class="astat"><b>' + ready + '</b><span>Produk tersedia / bisa dipesan</span></div>'
       + '<div class="astat"><b>' + soon + '</b><span>Produk segera hadir</span></div>'
       + '<div class="astat warnstat"><b>' + low + '</b><span>Stok menipis atau habis (≤ 5)</span></div>';
+    var tc = $("#tabCount"); if (tc) tc.textContent = products.length;
   }
   var adminQuery = "";
   var adminStatus = "semua";
@@ -284,6 +300,7 @@
         $("#fUnit").value = p3.unit; $("#fStock").value = p3.stock; $("#fStatus").value = p3.status;
         $("#fImg").value = p3.img; $("#fBadge").value = p3.badge || ""; $("#fDesc").value = p3.desc || "";
         $("#saveProdBtn").textContent = "Simpan Perubahan";
+        showAdminTab("produk");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       return;

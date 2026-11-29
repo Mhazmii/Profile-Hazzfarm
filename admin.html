@@ -10,8 +10,9 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <meta name="theme-color" content="#1a6b35" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
 </head>
 <body class="admin-mode">
 <!-- ADMIN -->
@@ -21,7 +22,7 @@
       <p class="admin-loading" id="adminLoading" role="status">Memuat panel admin…</p>
       <div class="admin-top">
         <span class="tile"><img src="/api/asset?f=logo.png" alt="Logo Hazz Farm" /></span>
-        <h1>Admin Hazz Farm</h1>
+        <h1>Admin Hazz Farm<small>Panel pengelola toko &amp; konten</small></h1>
         <div class="sp">
           <a class="btn btn-ghost" href="/" id="backToSite">← Kembali ke Situs</a>
           <button class="btn btn-danger" id="logoutBtn" type="button" hidden>Keluar</button>
@@ -29,7 +30,7 @@
       </div>
 
       <!-- buat akun admin pertama -->
-      <section class="panel" id="setupPanel" hidden>
+      <section class="panel auth" id="setupPanel" hidden>
         <h2>Buat Akun Admin</h2>
         <p class="hint">Ini pertama kalinya admin dibuka. Buat username dan password Anda sendiri — password minimal 8 karakter. Password tidak pernah disimpan apa adanya, hanya sidik hash-nya di server.</p>
         <div class="alert err" id="setupAlert"></div>
@@ -43,7 +44,7 @@
 
       <!-- login: tampil langsung sebagai tampilan awal (tanpa menunggu
            API) — JS menukarnya ke setup/dashboard setelah status dicek -->
-      <section class="panel" id="loginPanel">
+      <section class="panel auth" id="loginPanel">
         <h2>Masuk Admin</h2>
         <p class="hint">Halaman ini khusus pengelola Hazz Farm. Masukkan username dan password untuk melanjutkan.</p>
         <div class="alert err" id="loginAlert"></div>
@@ -58,7 +59,13 @@
       <!-- dashboard -->
       <div id="dashPanel" hidden>
         <div class="astats" id="adminStats"></div>
-        <section class="panel">
+        <nav class="atabs" aria-label="Bagian admin">
+          <button type="button" class="atab" data-atab="produk" aria-selected="true">Produk</button>
+          <button type="button" class="atab" data-atab="daftar" aria-selected="false">Daftar <span class="cnt" id="tabCount">–</span></button>
+          <button type="button" class="atab" data-atab="konten" aria-selected="false">Konten Halaman</button>
+          <button type="button" class="atab" data-atab="akun" aria-selected="false">Akun</button>
+        </nav>
+        <section class="panel" data-apane="produk">
           <h2>Tambah / Ubah Produk</h2>
           <p class="hint">Isi formulir untuk menambah produk baru, atau klik “Ubah” pada produk di bawah untuk mengeditnya. Kosongkan harga bila produk hanya bisa ditanya lewat WhatsApp.</p>
           <div class="alert ok" id="formAlert"></div>
@@ -100,7 +107,7 @@
           </form>
         </section>
 
-        <section class="panel">
+        <section class="panel" data-apane="daftar" hidden>
           <h2>Daftar Produk</h2>
           <p class="hint">Atur stok dengan tombol + / −, sembunyikan produk yang sedang kosong, atau hapus produk yang sudah tidak dijual. Perubahan langsung tampil di katalog. Baris berwarna kuning berarti stok menipis (5 atau kurang).</p>
           <div class="atoolbar">
@@ -116,12 +123,14 @@
           <div id="adminList"></div>
         </section>
       
-        <section class="panel">
+        <section class="panel" data-apane="konten" hidden>
           <h2>Ubah Konten Halaman</h2>
           <p class="hint">Ubah teks yang tampil di situs — tanpa menyentuh kode. Perubahan langsung terlihat semua pengunjung setelah disimpan.</p>
           <div class="alert ok" id="contentAlert"></div>
           <form id="contentForm" autocomplete="off">
-            <h3 style="margin-top:1rem">Beranda (Hero)</h3>
+            <details class="cgroup" open>
+              <summary><span>Beranda (Hero)</span></summary>
+              <div class="cbody">
             <div class="form-grid">
               <div class="field"><label for="c-hero-kicker">Teks kecil di atas judul</label><input id="c-hero-kicker" maxlength="120" /></div>
               <div class="field"><label for="c-hero-title">Judul utama</label><input id="c-hero-title" maxlength="120" /></div>
@@ -130,19 +139,31 @@
             </div>
             <div class="field"><label for="c-hero-lead">Paragraf pembuka</label><textarea id="c-hero-lead" rows="2" maxlength="500"></textarea></div>
             <div class="field"><label for="c-hero-badgeText">Teks lencana panen</label><input id="c-hero-badgeText" maxlength="200" /></div>
-            <h3 style="margin-top:1rem">Tentang Perusahaan</h3>
+              </div>
+            </details>
+            <details class="cgroup">
+              <summary><span>Tentang Perusahaan</span></summary>
+              <div class="cbody">
             <div class="field"><label for="c-tentang-title">Judul</label><input id="c-tentang-title" maxlength="120" /></div>
             <div class="field"><label for="c-tentang-text">Paragraf</label><textarea id="c-tentang-text" rows="3" maxlength="1000"></textarea></div>
             <div class="form-grid">
               <div class="field"><label for="c-tentang-location">Lokasi operasional</label><input id="c-tentang-location" maxlength="200" /></div>
               <div class="field"><label for="c-tentang-manager">Pengelola</label><input id="c-tentang-manager" maxlength="80" /></div>
             </div>
-            <h3 style="margin-top:1rem">Lini Bisnis &amp; Kemitraan</h3>
+              </div>
+            </details>
+            <details class="cgroup">
+              <summary><span>Lini Bisnis &amp; Kemitraan</span></summary>
+              <div class="cbody">
             <div class="field"><label for="c-lini-title">Judul Lini Bisnis</label><input id="c-lini-title" maxlength="120" /></div>
             <div class="field"><label for="c-lini-text">Paragraf Lini Bisnis</label><textarea id="c-lini-text" rows="2" maxlength="500"></textarea></div>
             <div class="field"><label for="c-kemitraan-title">Judul Kemitraan</label><input id="c-kemitraan-title" maxlength="120" /></div>
             <div class="field"><label for="c-kemitraan-text">Paragraf Kemitraan</label><textarea id="c-kemitraan-text" rows="2" maxlength="500"></textarea></div>
-            <h3 style="margin-top:1rem">Kontak &amp; COD</h3>
+              </div>
+            </details>
+            <details class="cgroup">
+              <summary><span>Kontak &amp; COD</span></summary>
+              <div class="cbody">
             <div class="field"><label for="c-contact-address">Alamat &amp; ambil sendiri</label><textarea id="c-contact-address" rows="2" maxlength="300"></textarea></div>
             <div class="form-grid">
               <div class="field"><label for="c-contact-waDisplay">Nomor WhatsApp (tampil)</label><input id="c-contact-waDisplay" maxlength="30" /></div>
@@ -154,11 +175,13 @@
             <div class="field"><label for="c-cod-bandar">Aturan COD Bandar</label><input id="c-cod-bandar" maxlength="200" /></div>
             <div class="field"><label for="c-cod-luar">Aturan COD luar Bandar</label><input id="c-cod-luar" maxlength="200" /></div>
             <div class="field"><label for="c-cod-full">Aturan COD lengkap (kartu kontak)</label><input id="c-cod-full" maxlength="300" /></div>
+              </div>
+            </details>
             <button class="btn btn-brand" type="submit">Simpan Konten Halaman</button>
           </form>
         </section>
 
-        <section class="panel">
+        <section class="panel" data-apane="akun" hidden>
           <h2>Ganti Password</h2>
           <div class="alert err" id="passAlert"></div>
           <form id="passForm" autocomplete="off">
@@ -181,6 +204,7 @@
       <button class="btn btn-danger" id="confirmOk" type="button">Ya, Hapus</button>
     </div>
   </dialog>
+  <div class="toast" id="toast" role="status"></div>
   <script src="/js/admin.js" defer></script>
 </body>
 </html>
