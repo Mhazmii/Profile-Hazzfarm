@@ -2,12 +2,12 @@
    Alasan ada file ini: admin sebelumnya memuat seluruh css/style.css
    (±51 KB: hero, galeri, ticker, glossy, animasi halaman publik) padahal
    admin tidak memakai satu pun. File ini hanya berisi yang dipakai
-   admin.html + js/admin.js, dengan token yang sama (hijau + emas panen).
+   admin.html + js/admin.js, dengan token yang sama (putih + hijau).
    Arah (ui-ux-pro-max: Minimalism & Swiss, density 8, motion 3):
    padat, datar, hierarki jelas, tanpa bayangan besar. */
 :root{
   color-scheme:light dark;
-  --bg:#f5f7ea;
+  --bg:#ffffff;
   --bg-soft:#e9f1d6;
   --surface:#ffffff;
   --surface-2:#eef4df;
@@ -19,10 +19,8 @@
   --leaf:#7cc242;
   --leaf-soft:#e0f1c6;
   --line:#d3dfba;
-  --gold:#e3a008;
-  --gold-soft:#fdf3d7;
-  --warn:#b45309;
-  --warn-bg:#fdf0dd;
+  --warn:#14532a;
+  --warn-bg:#e0f1c6;
   --danger:#b3261e;
   --danger-bg:#fdecea;
   --radius:12px;
@@ -42,10 +40,8 @@
     --leaf:#9ede5f;
     --leaf-soft:#1d3a22;
     --line:#2a4632;
-    --gold:#f0b429;
-    --gold-soft:#3a2f10;
-    --warn:#f0b269;
-    --warn-bg:#3a2a12;
+    --warn:#9ede5f;
+    --warn-bg:#1d3a22;
     --danger:#ff9d94;
     --danger-bg:#3d1713;
     --shadow-sm:0 1px 3px rgba(0,0,0,.5);
@@ -109,7 +105,7 @@ button,[role="button"],select,summary,input,textarea{font:inherit}
   padding:1rem 1.1rem;margin-bottom:.9rem;content-visibility:auto;contain-intrinsic-size:auto 480px;
 }
 .panel h2{font-size:1.15rem;margin-bottom:.3rem}
-.panel h2::after{content:"";display:block;width:34px;height:3px;border-radius:99px;margin-top:.45rem;background:linear-gradient(90deg,var(--leaf),var(--gold))}
+.panel h2::after{content:"";display:block;width:34px;height:3px;border-radius:99px;margin-top:.45rem;background:linear-gradient(90deg,var(--leaf),var(--brand))}
 .panel p.hint{color:var(--muted);margin:.2rem 0 .9rem;font-size:.9rem}
 .panel.auth{max-width:480px;margin:1.4rem auto}
 

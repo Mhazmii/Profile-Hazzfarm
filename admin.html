@@ -62,6 +62,7 @@
         <nav class="atabs" aria-label="Bagian admin">
           <button type="button" class="atab" data-atab="produk" aria-selected="true">Produk</button>
           <button type="button" class="atab" data-atab="daftar" aria-selected="false">Daftar <span class="cnt" id="tabCount">–</span></button>
+          <button type="button" class="atab" data-atab="artikel" aria-selected="false">Artikel <span class="cnt" id="tabArtCount">–</span></button>
           <button type="button" class="atab" data-atab="konten" aria-selected="false">Konten Halaman</button>
           <button type="button" class="atab" data-atab="akun" aria-selected="false">Akun</button>
         </nav>
@@ -123,6 +124,26 @@
           <div id="adminList"></div>
         </section>
       
+        <section class="panel" data-apane="artikel" hidden>
+          <h2>Tambah / Ubah Artikel</h2>
+          <p class="hint">Isi formulir untuk menambah artikel baru, atau klik “Ubah” pada artikel di bawah untuk mengeditnya. Artikel yang disembunyikan tidak tampil di halaman Artikel.</p>
+          <div class="alert ok" id="artAlert"></div>
+          <form id="artForm" autocomplete="off">
+            <input type="hidden" id="aId" />
+            <div class="field"><label for="aTitle">Judul artikel *</label><input id="aTitle" required maxlength="120" placeholder="cth. Ayo Bertani!" /></div>
+            <div class="field"><label for="aIntro">Intro singkat</label><textarea id="aIntro" rows="3" maxlength="500" placeholder="Satu-dua kalimat pembuka artikel"></textarea></div>
+            <div class="field"><label for="aStatus">Status *</label>
+              <select id="aStatus"><option value="ready">Tampil</option><option value="hidden">Disembunyikan</option></select>
+            </div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+              <button class="btn btn-brand" type="submit" id="saveArtBtn">Simpan Artikel</button>
+              <button class="btn btn-ghost" type="button" id="resetArtFormBtn">Bersihkan Formulir</button>
+            </div>
+          </form>
+          <h2 style="margin-top:1.4rem">Daftar Artikel</h2>
+          <div id="articleList"></div>
+        </section>
+
         <section class="panel" data-apane="konten" hidden>
           <h2>Ubah Konten Halaman</h2>
           <p class="hint">Ubah teks yang tampil di situs — tanpa menyentuh kode. Perubahan langsung terlihat semua pengunjung setelah disimpan.</p>

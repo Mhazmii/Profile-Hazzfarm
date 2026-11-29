@@ -8,6 +8,7 @@
   var token = null;
   try { token = localStorage.getItem(TOKEN_KEY) || null; } catch (e) {}
   var products = [];
+  var articles = [];
   var siteContent = null;
   var username = "";
 
@@ -147,11 +148,13 @@
         if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
         if (r.status !== 200) { toast("Gagal memuat data admin."); return; }
         products = r.data.products || [];
+        articles = r.data.articles || [];
         siteContent = r.data.content || null;
         username = r.data.username || username;
         refreshPanels();
         renderAdminStats();
         renderAdminList();
+        renderArticleList();
         fillContentForm();
       })
       .catch(function () { toast("Gagal memuat data admin."); });
@@ -201,6 +204,55 @@
         + "</span></div>";
     }).join("");
   }
+
+  /* ---------- daftar & formulir artikel ---------- */
+  function artById(id) { for (var i = 0; i < articles.length; i++) if (articles[i].id === id) return articles[i]; return null; }
+  function renderArticleList() {
+    var box = $("#articleList"); if (!box) return;
+    var tc = $("#tabArtCount"); if (tc) tc.textContent = articles.length;
+    if (!articles.length) { box.innerHTML = '<p style="color:var(--muted)">Belum ada artikel sama sekali. Tambahkan lewat formulir di atas.</p>'; return; }
+    box.innerHTML = articles.map(function (a) {
+      var pill = a.status === "hidden" ? '<span class="pill hiddenp">Disembunyikan</span>' : '<span class="pill">Tampil</span>';
+      return '<div class="arow">'
+        + '<div class="inf"><b>' + esc(a.title) + "</b><small>" + esc(a.intro || "") + "</small></div>"
+        + pill
+        + '<span class="acts">'
+        + '<button class="mini" type="button" data-art-toggle="' + esc(a.id) + '">' + (a.status === "hidden" ? "Tampilkan" : "Sembunyikan") + "</button>"
+        + '<button class="mini" type="button" data-art-edit="' + esc(a.id) + '">Ubah</button>'
+        + '<button class="mini danger" type="button" data-art-del="' + esc(a.id) + '">Hapus</button>'
+        + "</span></div>";
+    }).join("");
+  }
+  function resetArtForm() {
+    $("#artForm").reset();
+    $("#aId").value = ""; $("#aStatus").value = "ready";
+    $("#saveArtBtn").textContent = "Simpan Artikel";
+    showAlert("artAlert", "");
+  }
+  $("#resetArtFormBtn").addEventListener("click", resetArtForm);
+  $("#artForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("#aTitle").value.trim();
+    if (!title || title.length > 120) { toast("Judul artikel wajib diisi (maks. 120 karakter)."); return; }
+    var article = {
+      id: $("#aId").value || undefined,
+      title: title,
+      intro: $("#aIntro").value.trim().slice(0, 500),
+      status: $("#aStatus").value === "hidden" ? "hidden" : "ready",
+    };
+    api("/api/admin", { token: token, action: "saveArticle", article: article })
+      .then(function (r) {
+        if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+        if (r.status !== 200) { toast(r.data.error || "Gagal menyimpan artikel."); return; }
+        articles = r.data.articles || articles;
+        renderArticleList();
+        var msg = $("#aId").value ? "Artikel sudah diperbarui." : "Artikel sudah ditambahkan.";
+        resetArtForm();
+        showAlert("artAlert", msg);
+        toast(msg);
+      })
+      .catch(function () { toast("Gagal menyimpan artikel."); });
+  });
 
   /* ---------- formulir produk ---------- */
   function resetForm() {
@@ -270,6 +322,7 @@
 
   /* ---------- aksi baris produk ---------- */
   var pendingDelete = null;
+  var pendingArtDelete = null;
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t.closest) return;
     var sc = t.closest("[data-stock]");
@@ -310,7 +363,40 @@
       var p4 = byId(del.getAttribute("data-del"));
       if (p4) {
         pendingDelete = p4.id;
+        $("#confirmTitle").textContent = "Hapus produk?";
         $("#confirmText").textContent = "Produk “" + p4.name + "” akan dihapus permanen dari katalog. Lanjutkan?";
+        $("#confirmDlg").showModal();
+      }
+      return;
+    }
+    var atg = t.closest("[data-art-toggle]");
+    if (atg) {
+      api("/api/admin", { token: token, action: "toggleArticle", id: atg.getAttribute("data-art-toggle") })
+        .then(function (r) {
+          if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+          if (r.status === 200) { articles = r.data.articles || []; renderArticleList(); }
+        });
+      return;
+    }
+    var aed = t.closest("[data-art-edit]");
+    if (aed) {
+      var a3 = artById(aed.getAttribute("data-art-edit"));
+      if (a3) {
+        $("#aId").value = a3.id; $("#aTitle").value = a3.title;
+        $("#aIntro").value = a3.intro || ""; $("#aStatus").value = a3.status;
+        $("#saveArtBtn").textContent = "Simpan Perubahan";
+        showAdminTab("artikel");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+    var adel = t.closest("[data-art-del]");
+    if (adel) {
+      var a4 = artById(adel.getAttribute("data-art-del"));
+      if (a4) {
+        pendingArtDelete = a4.id;
+        $("#confirmTitle").textContent = "Hapus artikel?";
+        $("#confirmText").textContent = "Artikel “" + a4.title + "” akan dihapus permanen dari halaman Artikel. Lanjutkan?";
         $("#confirmDlg").showModal();
       }
       return;
@@ -328,6 +414,17 @@
           }
         });
       pendingDelete = null;
+    }
+    if (pendingArtDelete) {
+      api("/api/admin", { token: token, action: "deleteArticle", id: pendingArtDelete })
+        .then(function (r) {
+          if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
+          if (r.status === 200) {
+            articles = r.data.articles || []; renderArticleList();
+            toast("Artikel sudah dihapus.");
+          }
+        });
+      pendingArtDelete = null;
     }
     $("#confirmDlg").close();
   });

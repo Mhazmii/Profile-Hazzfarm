@@ -4,7 +4,7 @@
 import {
   getData, saveData, json, readJsonBody,
   newSalt, hashPassword, verifyPassword, verifyTokenFull,
-  validProduct, validContentPatch, cleanStr, MAX_STOCK,
+  validProduct, validContentPatch, validArticle, cleanStr, MAX_STOCK,
 } from '../lib/store.js';
 
 export default async function handler(req, res) {
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     const action = body.action;
 
     if (action === 'state') {
-      return json(res, 200, { products: data.products, content: data.content, username });
+      return json(res, 200, { products: data.products, content: data.content, articles: data.articles || [], username });
     }
 
     if (action === 'saveProduct') {
@@ -66,6 +66,35 @@ export default async function handler(req, res) {
       p.status = p.status === 'hidden' ? 'ready' : 'hidden';
       await saveData(data);
       return json(res, 200, { ok: true, products: data.products });
+    }
+
+    if (action === 'saveArticle') {
+      const a = validArticle(body.article);
+      if (!a) return json(res, 400, { error: 'Data artikel tidak valid.' });
+      if (!Array.isArray(data.articles)) data.articles = [];
+      const i = data.articles.findIndex((x) => x.id === a.id);
+      if (i >= 0) data.articles[i] = a;
+      else data.articles.push(a);
+      await saveData(data);
+      return json(res, 200, { ok: true, articles: data.articles });
+    }
+
+    if (action === 'deleteArticle') {
+      const id = cleanStr(body.id, 40);
+      if (!Array.isArray(data.articles)) data.articles = [];
+      data.articles = data.articles.filter((x) => x.id !== id);
+      await saveData(data);
+      return json(res, 200, { ok: true, articles: data.articles });
+    }
+
+    if (action === 'toggleArticle') {
+      const id = cleanStr(body.id, 40);
+      if (!Array.isArray(data.articles)) data.articles = [];
+      const a = data.articles.find((x) => x.id === id);
+      if (!a) return json(res, 404, { error: 'Artikel tidak ditemukan.' });
+      a.status = a.status === 'hidden' ? 'ready' : 'hidden';
+      await saveData(data);
+      return json(res, 200, { ok: true, articles: data.articles });
     }
 
     if (action === 'saveContent') {

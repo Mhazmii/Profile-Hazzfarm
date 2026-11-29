@@ -8,6 +8,7 @@
        Vercel Blob) supaya perubahan admin langsung terlihat semua
        pengunjung. Tanpa API, katalog tampil kosong. */
     var products = [];
+    var articles = [];
     var siteContent = null;
 
     /* ============ util ============ */
@@ -258,6 +259,22 @@
       }
     });
 
+    /* ============ artikel (halaman Artikel) ============
+       Daftar dirender dari /api/public supaya perubahan admin langsung
+       terlihat. Bila API gagal/kosong, 4 artikel hardcode di HTML
+       dibiarkan apa adanya sebagai fallback — jangan timpa dengan kosong.
+       Artikel hasil render langsung diberi class "in" karena observer
+       reveal sudah berjalan sebelum data tiba. */
+    function renderArticles(){
+      var box = $("#articleList"); if (!box) return;
+      var list = articles.filter(function(a){ return a.status !== "hidden"; });
+      if (!list.length) return;
+      var delays = ["", " d1", " d2", " d3"];
+      box.innerHTML = list.map(function(a, i){
+        return '<article class="step rv in' + (delays[i % 4] || "") + '"><h3>' + esc(a.title) + '</h3><p>' + esc(a.intro || "") + '</p></article>';
+      }).join("");
+    }
+
     /* ============ konten halaman dari server ============ */
     function applyContent(){
       if (!siteContent) return;
@@ -274,9 +291,10 @@
         .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function(d){
           products = Array.isArray(d.products) ? d.products : [];
+          articles = Array.isArray(d.articles) ? d.articles : [];
           siteContent = d.content || null;
           applyContent();
-          renderAll(); renderCart();
+          renderAll(); renderArticles(); renderCart();
         })
         .catch(function(){
           toast("Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.");
