@@ -119,7 +119,7 @@
           linear-gradient(180deg,rgba(6,22,12,.55) 0%,rgba(6,22,12,.16) 42%,rgba(6,22,12,.30) 62%,rgba(6,22,12,.84) 100%),
           linear-gradient(90deg,rgba(6,22,12,.55) 0%,rgba(6,22,12,0) 55%);
       }
-      .hero-content{position:relative;z-index:2;width:100%;padding:5rem 0 2.8rem}
+      .hero-content{position:relative;z-index:2;width:100%;padding:5rem 20px 2.8rem}
       /* Tagline Hazmi sebagai baris teks polos di atas judul, bukan pil kaca. */
       .hero-kicker{margin:0 0 .9rem;color:#b9e58d;font-size:.95rem;font-weight:600}
       .hero h1{font-size:clamp(2.6rem,8.5vw,4.6rem);font-weight:800;color:#f7fbef;max-width:22ch}
@@ -136,7 +136,7 @@
       .fact span{color:var(--muted);font-size:.88rem}
       @media (max-width:760px){
         .hero-media{min-height:78svh;border-radius:0 0 28px 28px}
-        .hero-content{padding:4.5rem 0 2.2rem}
+        .hero-content{padding:4.5rem 20px 2.2rem}
         .hero p.lead{font-size:1.05rem}
         .hero-facts{grid-template-columns:repeat(2,1fr);gap:1rem 0}
         .fact{border-left:0;padding-left:0}
