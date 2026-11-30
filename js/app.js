@@ -68,19 +68,6 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
     }
 
-    /* ============ ticker ============ */
-    function buildTicker(){
-      var track = $("#tickerTrack"); if (!track) return;
-      var items = products.filter(function(p){ return p.status !== "hidden"; }).map(function(p){
-        return p.name + (p.price ? " — " + fmt(p.price) + "/" + p.unit : " — tanya via WhatsApp");
-      });
-      var html = "";
-      for (var r=0;r<2;r++){
-        html += "<span>" + items.map(function(t){ return "<i></i>" + esc(t); }).join("") + "</span>";
-      }
-      track.innerHTML = html;
-    }
-
     /* ============ katalog publik ============ */
     var filter = "semua";
     var searchQuery = "";
@@ -165,10 +152,30 @@
       if (sp){
         var n = products.filter(function(p){ return p.status !== "hidden"; }).length;
         sp.textContent = n;
-        sp.setAttribute("data-count", n);
       }
     }
-    function renderAll(){ buildTicker(); renderGrid(); renderDivisi(); }
+    /* ============ produk ready (beranda) ============
+       Hanya yang ada harga, status ready, dan stok > 0. Tanpa harga
+       tidak muncul di beranda (tetap ada di halaman Produk). Kartu
+       statis di index.html dibiarkan tampil bila API belum tiba. */
+    function renderFeatured(){
+      var grid = $("#featuredGrid"); if (!grid || !dataLoaded) return;
+      var list = products.filter(function(p){
+        return p.status !== "hidden" && p.status !== "soon" && p.price && p.stock > 0;
+      });
+      var html = "";
+      list.forEach(function(p){
+        var priceHtml = '<div class="price">' + fmt(p.price) + ' <small>/ ' + esc(p.unit) + "</small></div>";
+        html += '<article class="card noanim">'
+          + '<div class="ph" data-detail="' + esc(p.id) + '" title="Klik untuk detail produk"><img src="' + esc(p.img) + '" alt="Foto ' + esc(p.name) + '" loading="lazy" />' + statusTag(p) + "</div>"
+          + '<div class="bd"><div class="cat">' + (p.cat === "pertanian" ? "Pertanian" : "Peternakan") + "</div>"
+          + '<h3 class="clickable" data-detail="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Lihat detail ' + esc(p.name) + '">' + esc(p.name) + "</h3><p>" + esc(p.desc) + "</p>"
+          + stockLine(p)
+          + '<div class="row">' + priceHtml + actionBtn(p) + "</div></div></article>";
+      });
+      grid.innerHTML = html;
+    }
+    function renderAll(){ renderGrid(); renderDivisi(); renderFeatured(); }
 
     document.querySelectorAll(".filters button").forEach(function(b){
       b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
@@ -343,29 +350,11 @@
     }
     setTimeout(safetyReveal, 1200);
 
-    /* ============ hero zoom: jalan saat foto hero benar-benar sudah
-       dimuat (bukan saat halaman dibuka) — kalau tidak, zoom habis
-       sebelum fotonya muncul di koneksi pelan. */
-    (function heroZoom(){
-      var bg = document.querySelector(".hero-bg");
-      var img = bg ? bg.querySelector("img") : null;
-      if (!bg || !img) return;
-      var done = false;
-      function start(){ if (done) return; done = true; bg.classList.add("zoom"); }
-      if (img.complete && img.naturalWidth) start();
-      else {
-        img.addEventListener("load", start);
-        img.addEventListener("error", start);
-        setTimeout(start, 1500); /* pengaman: tetap zoom walau event load terlewat */
-      }
-    })();
-
     /* ============ parallax + pinned horizontal scroll ============
        Keduanya digerakkan satu rAF dari event scroll, hanya transform
        yang diubah (compositor-only). Mati total saat gerak dikurangi. */
     var plxEls = document.querySelectorAll("[data-plx]");
-    var hsWrap = $("#hsWrap"), hsTrack = $("#hsTrack"), hsBar = $("#hsBar"), hsCount = $("#hsCount");
-    var hsPanels = hsTrack ? hsTrack.children.length : 0;
+    var hsWrap = $("#hsWrap"), hsTrack = $("#hsTrack");
     function updatePlx(){
       var vh = window.innerHeight;
       plxEls.forEach(function(el){
@@ -387,8 +376,6 @@
       var vp = hsTrack.parentElement;
       var maxShift = Math.max(0, hsTrack.scrollWidth - vp.clientWidth);
       hsTrack.style.transform = "translate3d(" + (-maxShift * p).toFixed(1) + "px,0,0)";
-      if (hsBar) hsBar.style.transform = "scaleX(" + p + ")";
-      if (hsCount && hsPanels) hsCount.textContent = (Math.round(p * (hsPanels - 1)) + 1) + " / " + hsPanels;
     }
     /* Tinggi wrap mengikuti kebutuhan geser: 100vh + 1,2x jarak geser
        horizontal (lantai 150vh), jadi tidak ada scroll mati setelah
@@ -444,13 +431,10 @@
        (@view-transition navigation:auto di CSS), browser lain
        memakai fade-out manual di bawah sebelum pindah halaman. */
     var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
-    /* Tanpa gerak: pin galeri dilepas CSS, jadi teks petunjuk disesuaikan
-       dan penghitung (yang macet di "1 / 5") disembunyikan. */
+    /* Tanpa gerak: pin galeri dilepas CSS, jadi teks petunjuk disesuaikan. */
     if (reduceMQ.matches){
       var hsHint = document.querySelector(".hs-hint");
       if (hsHint) hsHint.textContent = "Geser galeri ke samping.";
-      var hsC = document.getElementById("hsCount");
-      if (hsC) hsC.style.display = "none";
     }
     (function markNav(){
       var page = document.body.getAttribute("data-page") || "beranda";
@@ -475,33 +459,6 @@
       if (pg) pg.classList.add("leaving");
       setTimeout(function(){ location.href = url; }, 250);
     });
-    /* ============ statistik: angka naik sekali saat terlihat ============
-       Hanya angka asli (2 lini bisnis, jumlah produk). Tanpa gerak,
-       langsung tulis angka akhir. */
-    (function countStats(){
-      var els = document.querySelectorAll("[data-count]");
-      if (!els.length) return;
-      if (reduceMQ.matches){
-        els.forEach(function (el) { el.textContent = el.getAttribute("data-count"); });
-        return;
-      }
-      if (!("IntersectionObserver" in window)) return;
-      var cio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var el = en.target; cio.unobserve(el);
-          var target = parseInt(el.getAttribute("data-count"), 10) || 0;
-          var start = null;
-          (function tick(ts) {
-            if (start === null) start = ts;
-            var p = Math.min(1, (ts - start) / 1200);
-            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-            if (p < 1) requestAnimationFrame(tick);
-          })(performance.now());
-        });
-      }, { threshold: 0.5 });
-      els.forEach(function (el) { cio.observe(el); });
-    })();
     loadData();
     sizeHsWrap();
     window.addEventListener("resize", sizeHsWrap);

@@ -103,13 +103,6 @@
         .brandmark img{height:34px}
       }
 
-      /* ---------- ticker: pita hijau daun, teks gelap ---------- */
-      .ticker{background:var(--leaf);color:#12240f;overflow:hidden;padding:.55rem 0}
-      .ticker .track{display:flex;width:max-content;animation:tick 30s linear infinite;white-space:nowrap;font-size:.88rem;font-weight:700;will-change:transform}
-      .ticker span{display:inline-flex;align-items:center;gap:2.6rem;padding-right:2.6rem}
-      .ticker i{width:7px;height:7px;border-radius:50%;background:#12240f;display:inline-block;flex:none}
-      @keyframes tick{to{transform:translateX(-50%)}}
-
       /* ---------- hero: foto full-bleed, tiga bidang (foto, teks, lencana) ---------- */
       .hero{padding:0 0 2.4rem}
       .hero-media{
@@ -117,13 +110,8 @@
         display:flex;align-items:flex-end;border-radius:0 0 36px 36px;
         background:var(--brand-deep);
       }
-      /* Bidang latar: foto membesar pelan sekali saat halaman dibuka, lalu
-         parallax translate (JS) yang menggerakkan img di dalam bingkai ini. */
+      /* Bidang latar: foto diam memenuhi bingkai. */
       .hero-bg{position:absolute;left:0;right:0;top:-40px;bottom:-40px}
-      /* zoom baru jalan saat foto hero sudah dimuat (class .zoom dari JS),
-         supaya tidak habis sebelum fotonya muncul di koneksi pelan */
-      .hero-bg.zoom{animation:heroZoom 2.6s cubic-bezier(.22,1,.36,1) both}
-      @keyframes heroZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
       .hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
       .hero-scrim{
         position:absolute;inset:0;pointer-events:none;
@@ -132,31 +120,16 @@
           linear-gradient(90deg,rgba(6,22,12,.55) 0%,rgba(6,22,12,0) 55%);
       }
       .hero-content{position:relative;z-index:2;width:100%;padding:5rem 0 2.8rem}
-      .hero-loc{
-        display:inline-flex;align-items:center;gap:.45rem;margin:0 0 1rem;
-        background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);
-        backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-        color:#f2f8e6;border-radius:999px;padding:.42rem .95rem;font-size:.88rem;font-weight:600;
-      }
-      .hero-loc svg{width:16px;height:16px;flex:none}
+      /* Tagline Hazmi sebagai baris teks polos di atas judul, bukan pil kaca. */
+      .hero-kicker{margin:0 0 .9rem;color:#b9e58d;font-size:.95rem;font-weight:600}
       .hero h1{font-size:clamp(2.6rem,8.5vw,4.6rem);font-weight:800;color:#f7fbef;max-width:22ch}
       .hero h1 em{font-style:normal;color:#b9e58d}
       .hero p.lead{font-size:1.15rem;color:#dcebc4;max-width:36rem;margin:1.1rem 0 1.7rem}
       .hero-cta{display:flex;gap:.7rem;flex-wrap:wrap}
       .hero-content .btn-ghost{color:#f7fbef;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.06)}
       .hero-content .btn-ghost:hover{border-color:#b9e58d;background:rgba(255,255,255,.12)}
-      /* "Stempel panen": lencana putih berbingkai hijau, sedikit miring seperti
-         stempel yang ditempel di foto — signature move halaman ini. */
-      .hero-badge{
-        margin-top:1.6rem;max-width:440px;background:#fff;border:2px solid var(--brand);
-        border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:.75rem 1rem;
-        display:flex;gap:.75rem;align-items:center;transform:rotate(-1.2deg);
-      }
-      .hero-badge img{height:46px;width:auto;background:#fff;border-radius:8px;flex:none}
-      .hero-badge b{display:block;font-size:.95rem;line-height:1.25;color:#132a1b}
-      .hero-badge small{color:#4d6152;font-size:.8rem}
-      /* Strip fakta: bukan kartu metrik — satu baris data dengan pemisah garis. */
-      .hero-facts{display:grid;grid-template-columns:repeat(4,1fr);padding:1.5rem 0 .4rem;margin:0}
+      /* Strip fakta: satu baris data dengan pemisah garis, di bawah foto hero. */
+      .hero-facts{display:grid;grid-template-columns:repeat(4,1fr);padding:1.5rem 0 .4rem;margin:0;border-top:1px solid var(--line)}
       .fact{padding:.2rem 1.3rem;border-left:1px solid var(--line)}
       .fact:first-child{border-left:0;padding-left:0}
       .fact b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.6rem;display:block;line-height:1.1;color:var(--brand)}
@@ -218,6 +191,16 @@
       .divisi{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
       @media (max-width:900px){.divisi{grid-template-columns:1fr 1fr}}
       @media (max-width:760px){.divisi{grid-template-columns:1fr}}
+      /* Daftar divisi beranda: baris-baris dengan garis pemisah, bukan tiga
+         kartu identik — nama di kiri, penjelasan di kanan. */
+      .divisi-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+      .divisi-list li{display:grid;grid-template-columns:220px 1fr;gap:.2rem 1.6rem;padding:1.15rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+      .divisi-list h3{font-size:1.15rem}
+      .divisi-list p{color:var(--muted);margin:0;font-size:.98rem}
+      @media (max-width:760px){.divisi-list li{grid-template-columns:1fr;gap:.1rem;padding:1rem 0}}
+      .feat-more{margin:1.6rem 0 0}
+      .feat-more a{font-weight:700;text-decoration:none}
+      .feat-more a:hover{text-decoration:underline}
       .cols2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
       @media (max-width:760px){.cols2{grid-template-columns:1fr}}
       .div-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:0;overflow:hidden;transition:transform .25s cubic-bezier(.22,1,.36,1)}
@@ -487,7 +470,6 @@
       .stockctl button,.xbtn,.mini,.menubtn{transition:transform .15s ease-out,background-color .15s ease,border-color .15s ease,color .15s ease}
       .stockctl button:active,.xbtn:active,.mini:active,.menubtn:active{transform:scale(.96)}
       nav.links a{transition:background-color .18s ease,color .18s ease}
-      .ticker:hover .track,.ticker:focus-within .track{animation-play-state:paused}
       dialog.pdetail[open]{animation:pdIn .25s cubic-bezier(.22,1,.36,1)}
       dialog.confirm[open]{animation:pdIn .22s cubic-bezier(.22,1,.36,1)}
       @keyframes pdIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
@@ -516,11 +498,6 @@
         background:linear-gradient(90deg,var(--leaf),var(--brand));
       }
       .hs-hint{color:#c6d9ae;margin:.55rem 0 0;max-width:36rem;font-size:.96rem}
-      .hs-meta{flex:none;text-align:right}
-      .hs-meta #hsCount{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:#b9e58d;font-size:1.05rem}
-      .hs-bar{width:170px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:.5rem;overflow:hidden}
-      .hs-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--brand));border-radius:99px;transform:scaleX(0);transform-origin:0 50%}
-      @media (max-width:640px){.hs-meta{display:none}}
       .hscroll-viewport{overflow:hidden}
       .htrack{
         display:flex;gap:1.4rem;width:max-content;will-change:transform;
@@ -533,7 +510,6 @@
       .hpanel .hph{overflow:hidden}
       .hpanel .hph img{width:100%;aspect-ratio:16/10;object-fit:cover}
       .hpanel .hbd{padding:1.15rem 1.3rem 1.35rem}
-      .hpanel .hnum{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--brand);font-size:.95rem;letter-spacing:.08em}
       .hpanel h3{font-size:1.28rem;margin:.25rem 0 .35rem}
       .hpanel p{color:var(--muted);margin:0;font-size:.95rem}
       @media (prefers-reduced-motion: reduce){
@@ -554,7 +530,7 @@
 
       /* ---------- admin ---------- */
       #adminView{display:none}
-      body.admin-mode #publicView,body.admin-mode header.site,body.admin-mode .ticker{display:none}
+      body.admin-mode #publicView,body.admin-mode header.site{display:none}
       body.admin-mode #adminView{display:block}
       .admin-shell{max-width:1060px;margin:0 auto;padding:2rem 20px 4rem}
       .admin-top{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.6rem}
@@ -607,14 +583,13 @@
       dialog.confirm .row{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.2rem;flex-wrap:wrap}
 
       /* ---------- gerak dikurangi, bertingkat (accessible-animation) ----------
-         Tingkat 1: gerakan besar dihapus — foto melayang, ticker berjalan, zoom/geser hover.
+         Tingkat 1: gerakan besar dihapus — foto melayang, zoom/geser hover.
          Tingkat 2: geser kecil diganti cross-fade pendek maksimal 200ms, tanpa perpindahan.
          Tingkat 3: fade, transisi warna, dan focus ring tetap dipertahankan. */
       @media (prefers-reduced-motion: reduce){
         html{scroll-behavior:auto}
         /* Tingkat 1 — hapus gerakan besar */
         .hero-bg,.hero-bg.zoom{animation:none}
-        .ticker .track{animation:none}
         .card:hover,.div-card:hover,.step:hover,.kcard:hover,.btn-brand:hover,.btn-leaf:hover,.addbtn:hover,.wafloat:hover{transform:none}
         .card:hover .ph img{transform:none}
         .btn:active,.addbtn:active,.filters button:active,.stockctl button:active,.xbtn:active,.mini:active,.menubtn:active,.card:active,.wafloat:active{transform:none}
@@ -638,92 +613,19 @@
 /* ---------- transisi antar dokumen (multi-page) ---------- */
 @view-transition { navigation: auto; }
 
-/* ---------- kinetic headline (hero): tiap baris judul naik dari
-   balik topengnya, berjenjang 120ms — satu momen pembuka, bukan
-   animasi yang sama di semua bagian ---------- */
-.hero h1 .kl{display:block;overflow:hidden}
-.hero h1 .kl>*{display:block;animation:klUp .7s cubic-bezier(.22,1,.36,1) both}
-.hero h1 .kl:nth-child(2)>*{animation-delay:.12s}
-@keyframes klUp{from{transform:translateY(110%)}to{transform:none}}
-
 /* ---------- permukaan browser: scrollbar bertema + angka tabular ---------- */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--bg-soft)}
 ::-webkit-scrollbar-thumb{background:var(--brand);border-radius:99px;border:2px solid var(--bg-soft)}
-.price,.hs-meta #hsCount,.fact b{font-variant-numeric:tabular-nums}
+.price,.fact b{font-variant-numeric:tabular-nums}
 
 /* ---------- admin: pesan "Memuat..." (dihapus JS saat init) ---------- */
 .admin-loading{color:var(--muted);text-align:center;padding:1rem 0 .4rem;margin:0}
 
-@media (prefers-reduced-motion: reduce){
-  .hero h1 .kl>*{animation:none}
-}
-
-/* ---------- glossy: kilau kaca di atas dunia "Kebun hidup" ----------
-   Glass dipakai sebagai efek yang spesifik, bukan dekorasi tempelan:
-   - header, menu seluler, lencana hero, chip lokasi, panel fakta,
-     toast: frost sungguhan (backdrop-filter) di atas foto/konten.
-   - tombol + kartu produk: kilau specular (gradien + highlight dalam) —
-     backdrop-filter di atas warna datar tidak ada yang di-frost, jadi
-     tidak dipakai di sana.
-   Elemen ber-backdrop-filter dibatasi jumlahnya agar scroll tetap 60fps;
-   yang dianimasikan hanya transform/opacity, bukan radius blur. */
-header.site{
-  background:var(--bg);
-}
-header.site::before{
-  content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
-}
-/* tombol glossy: gradien kilau atas + highlight dalam + sapuan specular */
-.btn-brand,.addbtn,.btn-leaf{
-  position:relative;overflow:hidden;isolation:isolate;
-  background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 48%);
-  box-shadow:0 12px 26px rgba(26,107,53,.32),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.12);
-}
-.btn-leaf{box-shadow:0 12px 26px rgba(124,194,66,.35),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.10)}
-.btn-brand::after,.addbtn::after,.btn-leaf::after{
-  content:"";position:absolute;top:0;bottom:0;width:38%;pointer-events:none;
-  background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent);
-  transform:translateX(-220%) skewX(-18deg);
-  transition:transform .65s cubic-bezier(.22,1,.36,1);
-}
-.btn-brand:hover::after,.addbtn:hover::after,.btn-leaf:hover::after{transform:translateX(340%) skewX(-18deg)}
-/* lencana "stempel panen" + chip lokasi: kaca di atas foto hero */
-.hero-badge{
-  background:rgba(255,255,255,.78);
-  backdrop-filter:blur(14px) saturate(150%);
-  -webkit-backdrop-filter:blur(14px) saturate(150%);
-  box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.06);
-}
-.hero-loc{
-  background:rgba(255,255,255,.18);
-  backdrop-filter:blur(12px) saturate(150%);
-  -webkit-backdrop-filter:blur(12px) saturate(150%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.28);
-}
-/* panel fakta: kartu kaca yang menumpang di tepi bawah foto hero */
-.hero-facts{
-  position:relative;z-index:3;margin-top:-2.2rem;
-  background:color-mix(in srgb,var(--surface) 80%,transparent);
-  backdrop-filter:blur(16px) saturate(150%);
-  -webkit-backdrop-filter:blur(16px) saturate(150%);
-  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
-  border-radius:22px;padding:1.25rem 1.4rem;
-  box-shadow:0 20px 44px rgba(14,45,22,.20),inset 0 1px 0 rgba(255,255,255,.55);
-}
-@media (max-width:760px){.hero-facts{margin-top:-1.6rem;padding:1rem 1.1rem}}
-/* kartu produk: kilau di atas foto + label kaca di atas foto */
-.card .ph::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 38%);
-}
-.card:hover .ph::after{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 46%)}
-.tag{
-  background:rgba(10,47,24,.72);
-  border:1px solid rgba(255,255,255,.28);
-  box-shadow:0 6px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25);
-}
+/* ---------- tanpa kilau kaca ----------
+   Tombol dan panel dibuat datar: tanpa gradien specular, tanpa sapuan
+   kilau saat hover, tanpa kaca di atas foto. Yang tersisa dari efek kaca
+   hanya toast dan menu seluler, yang memang menumpang di atas konten. */
 /* toast: kaca gelap di atas konten halaman */
 .toast{
   background:rgba(10,47,24,.80);
@@ -731,21 +633,11 @@ header.site::before{
   -webkit-backdrop-filter:blur(12px) saturate(140%);
   border:1px solid rgba(255,255,255,.22);
 }
-/* pita ajakan (CTA) kaca di akhir beranda */
+/* pita ajakan (CTA) di akhir beranda: panel hijau gelap datar */
 .cta-glass{
-  position:relative;overflow:hidden;isolation:isolate;
   display:flex;align-items:center;justify-content:space-between;gap:1.6rem;flex-wrap:wrap;
   border-radius:28px;padding:2.2rem 2.4rem;color:#eaf3dc;
-  background:
-    radial-gradient(circle at 88% -20%,rgba(124,194,66,.30),transparent 46%),
-    radial-gradient(circle at 4% 120%,rgba(124,194,66,.30),transparent 44%),
-    linear-gradient(135deg,#0a2f18,#14532a 70%);
-  border:1px solid rgba(255,255,255,.20);
-  box-shadow:0 24px 48px rgba(14,45,22,.28),inset 0 1px 0 rgba(255,255,255,.28);
-}
-.cta-glass::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 34%);
+  background:var(--brand-deep);
 }
 .cta-glass h2{color:#fff;font-size:clamp(1.6rem,3vw,2.2rem)}
 .cta-glass p{color:#c6d9ae;margin:.5rem 0 0;max-width:34rem}
@@ -789,23 +681,15 @@ header.site::before{
 /* ---------- fallback kaca: tanpa backdrop-filter / transparansi dikurangi ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
   header.site{background:var(--bg)}
-  .hero-badge{background:#fff}
-  .hero-loc{background:rgba(6,22,12,.55)}
-  .hero-facts{background:var(--surface)}
   .mnav.open{background:var(--surface)}
   .toast{background:var(--brand-deep)}
 }
 @media (prefers-reduced-transparency: reduce){
-  header.site,.hero-badge,.hero-loc,.hero-facts,.mnav.open,.toast{backdrop-filter:none;-webkit-backdrop-filter:none}
+  header.site,.mnav.open,.toast{backdrop-filter:none;-webkit-backdrop-filter:none}
   header.site{background:var(--bg)}
-  .hero-badge{background:#fff}
-  .hero-loc{background:rgba(6,22,12,.6)}
-  .hero-facts{background:var(--surface)}
   .mnav.open{background:var(--surface)}
   .toast{background:var(--brand-deep)}
-  .btn-brand::after,.addbtn::after,.btn-leaf::after{display:none}
 }
 @media (prefers-reduced-motion: reduce){
-  .btn-brand::after,.addbtn::after,.btn-leaf::after{transition:none;transform:none}
   .mnav.open a{animation:none}
 }
