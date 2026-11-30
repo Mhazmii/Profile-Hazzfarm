@@ -23,7 +23,11 @@ const MIME_TO_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'we
 const ARTICLE_ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 
 async function readRawBody(req, maxBytes) {
-  if (req.body && typeof req.body === 'object') return req.body;
+  // Batas body juga berlaku bila platform sudah mem-parse JSON duluan.
+  if (req.body && typeof req.body === 'object') {
+    if (JSON.stringify(req.body).length > maxBytes) throw new Error('Body terlalu besar.');
+    return req.body;
+  }
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
@@ -53,6 +57,16 @@ export default async function handler(req, res) {
       return json(res, 401, { error: 'Sesi admin tidak valid atau sudah berakhir.' });
     }
 
+    // --- hapus blob foto yatim (save artikel gagal setelah upload) ---
+    if (body.action === 'delete') {
+      const file = typeof body.file === 'string' ? body.file.trim() : '';
+      if (!/^artikel-[a-z0-9][a-z0-9_-]*\.(jpg|jpeg|png|webp)$/.test(file)) {
+        return json(res, 400, { error: 'Nama file tidak valid.' });
+      }
+      try { await del(assetBlobUrl(file), { token: blobToken() }); } catch { /* abaikan */ }
+      return json(res, 200, { ok: true });
+    }
+
     // --- validasi input ---
     const articleId = typeof body.articleId === 'string' ? body.articleId.trim().toLowerCase() : '';
     if (!ARTICLE_ID_RE.test(articleId)) {
@@ -69,6 +83,15 @@ export default async function handler(req, res) {
     const buf = Buffer.from(b64, 'base64');
     if (!buf.length || buf.length > MAX_FILE_BYTES) {
       return json(res, 413, { error: 'File terlalu besar (maks. 2 MB).' });
+    }
+    // Cek isi file (magic bytes), bukan hanya klaim mime dari client.
+    const magicOk = ext === 'jpg'
+      ? buf[0] === 0xFF && buf[1] === 0xD8
+      : ext === 'png'
+        ? buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47
+        : buf.length >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+    if (!magicOk) {
+      return json(res, 400, { error: 'Isi file bukan gambar JPG, PNG, atau WebP yang valid.' });
     }
     const oldFile = validArticleImg(body.oldFile);
 

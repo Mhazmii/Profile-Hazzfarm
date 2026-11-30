@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://profile-hazzfarm.vercel.app/sitemap.xml

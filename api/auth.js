@@ -35,13 +35,19 @@ export default async function handler(req, res) {
     const data = await getData();
 
     if (action === 'status') {
-      const { locked, retrySec } = lockState(data);
-      return json(res, 200, { needsSetup: !data.admin, locked, retrySec });
+      const { locked } = lockState(data);
+      return json(res, 200, { needsSetup: !data.admin, locked });
     }
 
     if (action === 'setup') {
       if (data.admin) return json(res, 400, { error: 'Akun admin sudah dibuat.' });
-      const username = cleanStr(body.username, 30);
+      // Validasi panjang SEBELUM memotong: username yang dipotong lalu
+      // lolos validasi akan menyimpan nama yang berbeda dari yang diketik.
+      const rawUsername = typeof body.username === 'string' ? body.username.trim() : '';
+      if (rawUsername.length < 3 || rawUsername.length > 30) {
+        return json(res, 400, { error: 'Username 3–30 karakter: huruf, angka, titik, garis bawah, atau strip.' });
+      }
+      const username = rawUsername;
       const password = typeof body.password === 'string' ? body.password : '';
       const confirm = typeof body.confirm === 'string' ? body.confirm : '';
       if (!/^[A-Za-z0-9_.-]{3,30}$/.test(username)) {

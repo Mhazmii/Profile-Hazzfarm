@@ -34,7 +34,7 @@
       <section class="panel auth" id="setupPanel" hidden>
         <h2>Buat Akun Admin</h2>
         <p class="hint">Ini pertama kalinya admin dibuka. Buat username dan password Anda sendiri — password minimal 8 karakter. Password tidak pernah disimpan apa adanya, hanya sidik hash-nya di server.</p>
-        <div class="alert err" id="setupAlert"></div>
+        <div class="alert err" id="setupAlert" role="alert"></div>
         <form id="setupForm" autocomplete="off">
           <div class="field"><label for="suUser">Username</label><input id="suUser" type="text" autocomplete="username" required minlength="3" maxlength="30" placeholder="cth. hazmi" /></div>
           <div class="field"><label for="suPass1">Password baru</label><input id="suPass1" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimal 8 karakter" /></div>
@@ -48,8 +48,8 @@
       <section class="panel auth" id="loginPanel">
         <h2>Masuk Admin</h2>
         <p class="hint">Halaman ini khusus pengelola Hazz Farm. Masukkan username dan password untuk melanjutkan.</p>
-        <div class="alert err" id="loginAlert"></div>
-        <div class="alert warn" id="lockAlert"></div>
+        <div class="alert err" id="loginAlert" role="alert"></div>
+        <div class="alert warn" id="lockAlert" role="alert"></div>
         <form id="loginForm" autocomplete="off">
           <div class="field"><label for="loginUser">Username</label><input id="loginUser" type="text" autocomplete="username" required placeholder="Username admin" /></div>
           <div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="Password admin" /></div>
@@ -60,17 +60,17 @@
       <!-- dashboard -->
       <div id="dashPanel" hidden>
         <div class="astats" id="adminStats"></div>
-        <nav class="atabs" aria-label="Bagian admin">
-          <button type="button" class="atab" data-atab="produk" aria-selected="true">Produk</button>
-          <button type="button" class="atab" data-atab="daftar" aria-selected="false">Daftar <span class="cnt" id="tabCount">–</span></button>
-          <button type="button" class="atab" data-atab="artikel" aria-selected="false">Artikel <span class="cnt" id="tabArtCount">–</span></button>
-          <button type="button" class="atab" data-atab="konten" aria-selected="false">Konten Halaman</button>
-          <button type="button" class="atab" data-atab="akun" aria-selected="false">Akun</button>
+        <nav class="atabs" role="tablist" aria-label="Bagian admin">
+          <button type="button" class="atab" id="tab-produk" role="tab" data-atab="produk" aria-selected="true" aria-controls="pane-produk">Produk</button>
+          <button type="button" class="atab" id="tab-daftar" role="tab" data-atab="daftar" aria-selected="false" aria-controls="pane-daftar">Daftar <span class="cnt" id="tabCount">–</span></button>
+          <button type="button" class="atab" id="tab-artikel" role="tab" data-atab="artikel" aria-selected="false" aria-controls="pane-artikel">Artikel <span class="cnt" id="tabArtCount">–</span></button>
+          <button type="button" class="atab" id="tab-konten" role="tab" data-atab="konten" aria-selected="false" aria-controls="pane-konten">Konten Halaman</button>
+          <button type="button" class="atab" id="tab-akun" role="tab" data-atab="akun" aria-selected="false" aria-controls="pane-akun">Akun</button>
         </nav>
-        <section class="panel" data-apane="produk">
+        <section class="panel" id="pane-produk" role="tabpanel" aria-labelledby="tab-produk" data-apane="produk">
           <h2>Tambah / Ubah Produk</h2>
           <p class="hint">Isi formulir untuk menambah produk baru, atau klik “Ubah” pada produk di bawah untuk mengeditnya. Kosongkan harga bila produk hanya bisa ditanya lewat WhatsApp.</p>
-          <div class="alert ok" id="formAlert"></div>
+          <div class="alert ok" id="formAlert" role="status"></div>
           <form id="prodForm" autocomplete="off">
             <input type="hidden" id="fId" />
             <div class="form-grid">
@@ -109,7 +109,7 @@
           </form>
         </section>
 
-        <section class="panel" data-apane="daftar" hidden>
+        <section class="panel" id="pane-daftar" role="tabpanel" aria-labelledby="tab-daftar" data-apane="daftar" hidden>
           <h2>Daftar Produk</h2>
           <p class="hint">Atur stok dengan tombol + / −, sembunyikan produk yang sedang kosong, atau hapus produk yang sudah tidak dijual. Perubahan langsung tampil di katalog. Baris berwarna kuning berarti stok menipis (5 atau kurang).</p>
           <div class="atoolbar">
@@ -125,14 +125,15 @@
           <div id="adminList"></div>
         </section>
       
-        <section class="panel" data-apane="artikel" hidden>
+        <section class="panel" id="pane-artikel" role="tabpanel" aria-labelledby="tab-artikel" data-apane="artikel" hidden>
           <h2>Tambah / Ubah Artikel</h2>
           <p class="hint">Isi formulir untuk menambah artikel baru, atau klik “Ubah” pada artikel di bawah untuk mengeditnya. Artikel yang disembunyikan tidak tampil di halaman Artikel.</p>
-          <div class="alert ok" id="artAlert"></div>
+          <div class="alert ok" id="artAlert" role="status"></div>
           <form id="artForm" autocomplete="off">
             <input type="hidden" id="aId" />
             <div class="field"><label for="aTitle">Judul artikel *</label><input id="aTitle" required maxlength="120" placeholder="cth. Ayo Bertani!" /></div>
             <div class="field"><label for="aIntro">Intro singkat</label><textarea id="aIntro" rows="3" maxlength="500" placeholder="Satu-dua kalimat pembuka artikel"></textarea></div>
+            <div class="field"><label for="aBody">Isi artikel (opsional)</label><textarea id="aBody" rows="6" maxlength="5000" placeholder="Tulis isi artikel di sini"></textarea></div>
             <div class="field"><label for="aStatus">Status *</label>
               <select id="aStatus"><option value="ready">Tampil</option><option value="hidden">Disembunyikan</option></select>
             </div>
@@ -152,10 +153,10 @@
           <div id="articleList"></div>
         </section>
 
-        <section class="panel" data-apane="konten" hidden>
+        <section class="panel" id="pane-konten" role="tabpanel" aria-labelledby="tab-konten" data-apane="konten" hidden>
           <h2>Ubah Konten Halaman</h2>
           <p class="hint">Ubah teks yang tampil di situs — tanpa menyentuh kode. Perubahan langsung terlihat semua pengunjung setelah disimpan.</p>
-          <div class="alert ok" id="contentAlert"></div>
+          <div class="alert ok" id="contentAlert" role="status"></div>
           <form id="contentForm" autocomplete="off">
             <details class="cgroup" open>
               <summary><span>Beranda (Hero)</span></summary>
@@ -210,9 +211,9 @@
           </form>
         </section>
 
-        <section class="panel" data-apane="akun" hidden>
+        <section class="panel" id="pane-akun" role="tabpanel" aria-labelledby="tab-akun" data-apane="akun" hidden>
           <h2>Ganti Password</h2>
-          <div class="alert err" id="passAlert"></div>
+          <div class="alert err" id="passAlert" role="alert"></div>
           <form id="passForm" autocomplete="off">
             <div class="form-grid">
               <div class="field"><label for="pwOld">Password lama</label><input id="pwOld" type="password" autocomplete="current-password" required /></div>

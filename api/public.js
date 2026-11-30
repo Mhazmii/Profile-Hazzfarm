@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     // articles tetap jalan (fallback array kosong, halaman memakai hardcode).
     const articles = Array.isArray(data.articles) ? data.articles : [];
     return json(res, 200, {
-      products: data.products,
+      products: data.products.filter((p) => p.status !== 'hidden'),
       content: data.content,
       articles: articles.filter((a) => a.status !== 'hidden'),
     });

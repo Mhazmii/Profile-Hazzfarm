@@ -38,7 +38,7 @@ html[data-theme="dark"]{
   --muted:#aec4a1;
   --brand:#93d45f;
   --brand-deep:#07160c;
-  --brand-btn:#2e8b4d;
+  --brand-btn:#277a42;
   --leaf:#9ede5f;
   --leaf-soft:#1d3a22;
   --line:#2a4632;
@@ -49,6 +49,7 @@ html[data-theme="dark"]{
   --shadow-sm:0 1px 3px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:auto}
 body{
   margin:0;background:var(--bg);color:var(--ink);
@@ -90,7 +91,7 @@ button,[role="button"],select,summary,input,textarea{font:inherit}
 .atab{
   flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);
   border-radius:999px;padding:.45rem .95rem;font-weight:700;font-size:.9rem;
-  cursor:pointer;min-height:2.6rem;white-space:nowrap;
+  cursor:pointer;min-height:2.75rem;white-space:nowrap;
 }
 .atab[aria-selected="true"]{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
 .atab .cnt{
@@ -122,7 +123,7 @@ button,[role="button"],select,summary,input,textarea{font:inherit}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
   border:0;cursor:pointer;text-decoration:none;font-weight:700;
-  padding:.55rem 1.05rem;border-radius:999px;min-height:2.6rem;font-size:.93rem;
+  padding:.55rem 1.05rem;border-radius:999px;min-height:2.75rem;font-size:.93rem;
   transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease-out;
 }
 .btn:active{transform:scale(.97)}
@@ -191,13 +192,13 @@ html[data-theme="dark"] .themebtn .ic-sun{display:none}
 .pill.lowp{background:var(--warn-bg);color:var(--warn)}
 .mini{
   border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
-  padding:.4rem .8rem;font-weight:700;cursor:pointer;min-height:2.4rem;font-size:.86rem;
+  padding:.4rem .8rem;font-weight:700;cursor:pointer;min-height:2.75rem;font-size:.86rem;
 }
 .mini:hover{border-color:var(--brand)}
 .mini.danger{color:var(--danger)}
 .stockctl{display:inline-flex;align-items:center;gap:.15rem}
 .stockctl button{
-  width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid var(--line);
+  width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid var(--line);
   background:var(--surface-2);color:var(--ink);cursor:pointer;font-weight:800;font-size:1rem;
 }
 .stockctl button:active{transform:scale(.94)}

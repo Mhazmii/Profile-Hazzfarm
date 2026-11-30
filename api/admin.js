@@ -3,9 +3,9 @@
 // halaman saja tidak cukup.
 import {
   getData, saveData, json, readJsonBody,
-  newSalt, hashPassword, verifyPassword, verifyTokenFull,
+  newSalt, hashPassword, verifyPassword, verifyTokenFull, makeToken,
   validProduct, validContentPatch, validArticle, cleanStr, MAX_STOCK,
-  blobToken, assetBlobUrl,
+  blobToken, assetBlobUrl, ALLOWED_IMG, validArticleImg,
 } from '../lib/store.js';
 
 // Hapus blob foto artikel bila sudah tidak dipakai lagi (diganti/dihapus).
@@ -45,6 +45,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'saveProduct') {
+      if (typeof body.product?.img === 'string' && body.product.img && !ALLOWED_IMG.has(body.product.img)) {
+        return json(res, 400, { error: 'Foto produk tidak valid.' });
+      }
       const p = validProduct(body.product);
       if (!p) return json(res, 400, { error: 'Data produk tidak valid.' });
       const i = data.products.findIndex((x) => x.id === p.id);
@@ -56,6 +59,7 @@ export default async function handler(req, res) {
 
     if (action === 'deleteProduct') {
       const id = cleanStr(body.id, 40);
+      if (!data.products.some((x) => x.id === id)) return json(res, 404, { error: 'Produk tidak ditemukan.' });
       data.products = data.products.filter((x) => x.id !== id);
       await saveData(data);
       return json(res, 200, { ok: true, products: data.products });
@@ -74,19 +78,32 @@ export default async function handler(req, res) {
       const id = cleanStr(body.id, 40);
       const p = data.products.find((x) => x.id === id);
       if (!p) return json(res, 404, { error: 'Produk tidak ditemukan.' });
-      p.status = p.status === 'hidden' ? 'ready' : 'hidden';
+      if (p.status === 'hidden') {
+        p.status = p.prevStatus || 'ready';
+        delete p.prevStatus;
+      } else {
+        p.prevStatus = p.status;
+        p.status = 'hidden';
+      }
       await saveData(data);
       return json(res, 200, { ok: true, products: data.products });
     }
 
     if (action === 'saveArticle') {
+      if (typeof body.article?.img === 'string' && body.article.img && !validArticleImg(body.article.img)) {
+        return json(res, 400, { error: 'Foto artikel tidak valid.' });
+      }
       const a = validArticle(body.article);
       if (!a) return json(res, 400, { error: 'Data artikel tidak valid.' });
       if (!Array.isArray(data.articles)) data.articles = [];
       const i = data.articles.findIndex((x) => x.id === a.id);
       const oldImg = i >= 0 ? (data.articles[i].img || '') : '';
-      if (i >= 0) data.articles[i] = a;
-      else data.articles.push(a);
+      if (i >= 0) {
+        // Edit tidak boleh me-reset createdAt / body yang sudah tersimpan.
+        a.createdAt = data.articles[i].createdAt || a.createdAt;
+        if (body.article == null || body.article.body === undefined) a.body = data.articles[i].body || '';
+        data.articles[i] = a;
+      } else data.articles.push(a);
       await saveData(data);
       // Foto lama sudah tidak dipakai lagi (diganti / dihapus) → bersihkan blob-nya.
       if (oldImg && oldImg !== a.img) await deleteArticlePhoto(oldImg);
@@ -97,6 +114,7 @@ export default async function handler(req, res) {
       const id = cleanStr(body.id, 40);
       if (!Array.isArray(data.articles)) data.articles = [];
       const gone = data.articles.find((x) => x.id === id);
+      if (!gone) return json(res, 404, { error: 'Artikel tidak ditemukan.' });
       data.articles = data.articles.filter((x) => x.id !== id);
       await saveData(data);
       if (gone && gone.img) await deleteArticlePhoto(gone.img);
@@ -114,7 +132,13 @@ export default async function handler(req, res) {
     }
 
     if (action === 'saveContent') {
-      data.content = validContentPatch(body.content, data.content);
+      let patched;
+      try {
+        patched = validContentPatch(body.content, data.content);
+      } catch (e) {
+        return json(res, 400, { error: e.message || 'Konten tidak valid.' });
+      }
+      data.content = patched;
       await saveData(data);
       return json(res, 200, { ok: true, content: data.content });
     }
@@ -127,6 +151,7 @@ export default async function handler(req, res) {
         return json(res, 401, { error: 'Password lama salah.' });
       }
       if (next.length < 8) return json(res, 400, { error: 'Password baru minimal 8 karakter.' });
+      if (next === cur) return json(res, 400, { error: 'Password baru tidak boleh sama dengan password lama.' });
       if (next !== confirm) return json(res, 400, { error: 'Konfirmasi password baru tidak sama.' });
       const salt = newSalt();
       data.admin.salt = salt;
@@ -134,7 +159,8 @@ export default async function handler(req, res) {
       // Matikan semua sesi yang sedang berjalan (termasuk perangkat lain).
       data.admin.tokenVersion = (data.admin.tokenVersion || 0) + 1;
       await saveData(data);
-      return json(res, 200, { ok: true });
+      // Sesi sendiri tetap hidup: balas dengan token versi baru.
+      return json(res, 200, { ok: true, token: makeToken(username, data.admin.tokenVersion) });
     }
 
     return json(res, 400, { error: 'Aksi tidak dikenal.' });

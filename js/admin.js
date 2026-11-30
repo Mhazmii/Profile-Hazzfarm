@@ -181,7 +181,7 @@
     api("/api/admin", { token: token, action: "state" })
       .then(function (r) {
         if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
-        if (r.status !== 200) { toast("Gagal memuat data admin."); return; }
+        if (r.status !== 200) { refreshPanels(); toast("Gagal memuat data admin. Periksa koneksi lalu muat ulang halaman."); return; }
         products = r.data.products || [];
         articles = r.data.articles || [];
         siteContent = r.data.content || null;
@@ -192,7 +192,7 @@
         renderArticleList();
         fillContentForm();
       })
-      .catch(function () { toast("Gagal memuat data admin."); });
+      .catch(function () { refreshPanels(); toast("Gagal memuat data admin. Periksa koneksi lalu muat ulang halaman."); });
   }
 
   /* ---------- statistik & daftar produk ---------- */
@@ -231,7 +231,7 @@
       return '<div class="arow' + (isLow ? " low" : "") + '"><img src="' + esc(p.img) + '" alt="" />'
         + '<div class="inf"><b>' + esc(p.name) + "</b><small>" + (p.cat === "pertanian" ? "Pertanian" : "Peternakan") + " · " + priceTxt + "</small></div>"
         + pill
-        + '<span class="stockctl"><button type="button" data-stock="' + esc(p.id) + '|-1" aria-label="Kurangi stok">−</button><output>Stok ' + p.stock + '</output><button type="button" data-stock="' + esc(p.id) + '|1" aria-label="Tambah stok">+</button></span>'
+        + '<span class="stockctl"><button type="button" data-stock="' + esc(p.id) + '|-1" aria-label="Kurangi stok ' + esc(p.name) + '">−</button><output aria-live="polite">Stok ' + p.stock + '</output><button type="button" data-stock="' + esc(p.id) + '|1" aria-label="Tambah stok ' + esc(p.name) + '">+</button></span>'
         + '<span class="acts">'
         + '<button class="mini" type="button" data-toggle="' + esc(p.id) + '">' + (p.status === "hidden" ? "Tampilkan" : "Sembunyikan") + "</button>"
         + '<button class="mini" type="button" data-edit="' + esc(p.id) + '">Ubah</button>'
@@ -323,11 +323,17 @@
     var saveBtn = $("#saveArtBtn");
     var articleId = $("#aId").value || ("a" + Date.now().toString(36));
     var oldImg = $("#aImg").value || "";
-    function doSave(imgName) {
+    saveBtn.disabled = true; saveBtn.textContent = "Menyimpan…";
+    function deleteOrphan(file) {
+      // Best-effort: foto sudah terunggah tapi artikel gagal disimpan.
+      api("/api/upload", { token: token, action: "delete", file: file }).catch(function () {});
+    }
+    function doSave(imgName, isNewUpload) {
       var article = {
         id: articleId,
         title: title,
         intro: $("#aIntro").value.trim().slice(0, 500),
+        body: $("#aBody").value.trim().slice(0, 5000),
         status: $("#aStatus").value === "hidden" ? "hidden" : "ready",
         img: imgName || "",
       };
@@ -335,7 +341,7 @@
         .then(function (r) {
           saveBtn.disabled = false; saveBtn.textContent = "Simpan Artikel";
           if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
-          if (r.status !== 200) { toast(r.data.error || "Gagal menyimpan artikel."); return; }
+          if (r.status !== 200) { if (isNewUpload && imgName) deleteOrphan(imgName); toast(r.data.error || "Gagal menyimpan artikel."); return; }
           articles = r.data.articles || articles;
           renderArticleList();
           var msg = $("#aId").value ? "Artikel sudah diperbarui." : "Artikel sudah ditambahkan.";
@@ -345,20 +351,21 @@
         })
         .catch(function () {
           saveBtn.disabled = false; saveBtn.textContent = "Simpan Artikel";
+          if (isNewUpload && imgName) deleteOrphan(imgName);
           toast("Gagal menyimpan artikel.");
         });
     }
     // Foto baru diunggah dulu, baru artikel disimpan dengan nama file-nya.
     if (artPhotoFile) {
-      saveBtn.disabled = true; saveBtn.textContent = "Mengunggah foto…";
+      saveBtn.textContent = "Mengunggah foto…";
       uploadArtPhoto(artPhotoFile, articleId, oldImg)
-        .then(function (file) { doSave(file); })
+        .then(function (file) { doSave(file, true); })
         .catch(function (err) {
           saveBtn.disabled = false; saveBtn.textContent = "Simpan Artikel";
           if (err && err.message !== "sesi") toast(err.message || "Gagal mengunggah foto.");
         });
     } else {
-      doSave(oldImg);
+      doSave(oldImg, false);
     }
   });
 
@@ -373,7 +380,13 @@
   $("#adminSearch").addEventListener("input", function () { adminQuery = this.value; renderAdminList(); });
   $("#adminStatusFilter").addEventListener("change", function () { adminStatus = this.value; renderAdminList(); });
   $("#exportCsvBtn").addEventListener("click", function () {
-    function cell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+    function cell(v) {
+      var s = String(v == null ? "" : v);
+      // Cegah formula injection di spreadsheet: sel yang diawali = + - @
+      // (setelah spasi/tab) diawali tanda kutip satu.
+      if (/^[ \t]*[=+\-@]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
     var rows = [["Nama", "Kategori", "Harga (Rp)", "Satuan", "Stok", "Status", "Label", "Deskripsi"]];
     products.forEach(function (p) {
       rows.push([p.name, p.cat, p.price == null ? "" : p.price, p.unit, p.stock,
@@ -402,6 +415,8 @@
     }
     var stock = Math.floor(Number($("#fStock").value));
     if (isNaN(stock) || stock < 0) stock = 0;
+    var saveBtn = $("#saveProdBtn");
+    saveBtn.disabled = true; saveBtn.textContent = "Menyimpan…";
     var product = {
       id: $("#fId").value || undefined,
       name: name,
@@ -416,6 +431,7 @@
     };
     api("/api/admin", { token: token, action: "saveProduct", product: product })
       .then(function (r) {
+        saveBtn.disabled = false; saveBtn.textContent = "Simpan Produk";
         if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
         if (r.status !== 200) { toast(r.data.error || "Gagal menyimpan produk."); return; }
         products = r.data.products || products;
@@ -425,7 +441,7 @@
         showAlert("formAlert", msg);
         toast(msg);
       })
-      .catch(function () { toast("Gagal menyimpan produk."); });
+      .catch(function () { saveBtn.disabled = false; saveBtn.textContent = "Simpan Produk"; toast("Gagal menyimpan produk."); });
   });
 
   /* ---------- aksi baris produk ---------- */
@@ -435,12 +451,17 @@
     var t = e.target; if (!t.closest) return;
     var sc = t.closest("[data-stock]");
     if (sc) {
+      // Kunci tombol selama request: klik cepat beruntun tidak menimpa hitungan.
+      sc.disabled = true;
       var parts = sc.getAttribute("data-stock").split("|");
       api("/api/admin", { token: token, action: "setStock", id: parts[0], delta: Number(parts[1]) })
         .then(function (r) {
+          sc.disabled = false;
           if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
           if (r.status === 200) { products = r.data.products; renderAdminStats(); renderAdminList(); }
-        });
+          else { toast("Gagal mengubah stok."); }
+        })
+        .catch(function () { sc.disabled = false; toast("Gagal mengubah stok."); });
       return;
     }
     var tg = t.closest("[data-toggle]");
@@ -449,7 +470,9 @@
         .then(function (r) {
           if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
           if (r.status === 200) { products = r.data.products; renderAdminStats(); renderAdminList(); }
-        });
+          else { toast("Gagal mengubah status produk."); }
+        })
+        .catch(function () { toast("Gagal mengubah status produk."); });
       return;
     }
     var ed = t.closest("[data-edit]");
@@ -463,6 +486,7 @@
         $("#saveProdBtn").textContent = "Simpan Perubahan";
         showAdminTab("produk");
         window.scrollTo({ top: 0, behavior: "smooth" });
+        $("#fName").focus();
       }
       return;
     }
@@ -471,6 +495,7 @@
       var p4 = byId(del.getAttribute("data-del"));
       if (p4) {
         pendingDelete = p4.id;
+        dlgTrigger = del;
         $("#confirmTitle").textContent = "Hapus produk?";
         $("#confirmText").textContent = "Produk “" + p4.name + "” akan dihapus permanen dari katalog. Lanjutkan?";
         $("#confirmDlg").showModal();
@@ -483,7 +508,9 @@
         .then(function (r) {
           if (r.status === 401) { needLogin("Sesi admin sudah berakhir. Masuk lagi."); return; }
           if (r.status === 200) { articles = r.data.articles || []; renderArticleList(); }
-        });
+          else { toast("Gagal mengubah status artikel."); }
+        })
+        .catch(function () { toast("Gagal mengubah status artikel."); });
       return;
     }
     var aed = t.closest("[data-art-edit]");
@@ -491,7 +518,7 @@
       var a3 = artById(aed.getAttribute("data-art-edit"));
       if (a3) {
         $("#aId").value = a3.id; $("#aTitle").value = a3.title;
-        $("#aIntro").value = a3.intro || ""; $("#aStatus").value = a3.status;
+        $("#aIntro").value = a3.intro || ""; $("#aBody").value = a3.body || ""; $("#aStatus").value = a3.status;
         artPhotoFile = null;
         var aPhotoInput = $("#aPhoto"); if (aPhotoInput) aPhotoInput.value = "";
         $("#aImg").value = a3.img || "";
@@ -499,6 +526,7 @@
         $("#saveArtBtn").textContent = "Simpan Perubahan";
         showAdminTab("artikel");
         window.scrollTo({ top: 0, behavior: "smooth" });
+        $("#aTitle").focus();
       }
       return;
     }
@@ -507,6 +535,7 @@
       var a4 = artById(adel.getAttribute("data-art-del"));
       if (a4) {
         pendingArtDelete = a4.id;
+        dlgTrigger = adel;
         $("#confirmTitle").textContent = "Hapus artikel?";
         $("#confirmText").textContent = "Artikel “" + a4.title + "” akan dihapus permanen dari halaman Artikel. Lanjutkan?";
         $("#confirmDlg").showModal();
@@ -514,7 +543,15 @@
       return;
     }
   });
-  $("#confirmCancel").addEventListener("click", function () { pendingDelete = null; $("#confirmDlg").close(); });
+  /* ---------- dialog konfirmasi hapus ---------- */
+  var dlgTrigger = null; // tombol yang membuka dialog, untuk kembalikan fokus
+  $("#confirmDlg").addEventListener("close", function () {
+    pendingDelete = null;
+    pendingArtDelete = null;
+    if (dlgTrigger && document.contains(dlgTrigger)) dlgTrigger.focus();
+    dlgTrigger = null;
+  });
+  $("#confirmCancel").addEventListener("click", function () { pendingDelete = null; pendingArtDelete = null; $("#confirmDlg").close(); });
   $("#confirmOk").addEventListener("click", function () {
     if (pendingDelete) {
       api("/api/admin", { token: token, action: "deleteProduct", id: pendingDelete })
@@ -523,8 +560,9 @@
           if (r.status === 200) {
             products = r.data.products; renderAdminStats(); renderAdminList();
             toast("Produk sudah dihapus.");
-          }
-        });
+          } else { toast("Gagal menghapus produk."); }
+        })
+        .catch(function () { toast("Gagal menghapus produk."); });
       pendingDelete = null;
     }
     if (pendingArtDelete) {
@@ -534,8 +572,9 @@
           if (r.status === 200) {
             articles = r.data.articles || []; renderArticleList();
             toast("Artikel sudah dihapus.");
-          }
-        });
+          } else { toast("Gagal menghapus artikel."); }
+        })
+        .catch(function () { toast("Gagal menghapus artikel."); });
       pendingArtDelete = null;
     }
     $("#confirmDlg").close();
@@ -592,6 +631,7 @@
       .then(function (r) {
         if (r.status === 401) { showAlert("passAlert", r.data.error || "Sesi berakhir. Masuk lagi."); return; }
         if (r.status !== 200) { showAlert("passAlert", r.data.error || "Gagal mengganti password."); return; }
+        if (r.data.token) saveToken(r.data.token);
         $("#passForm").reset();
         showAlert("passAlert", "");
         toast("Password sudah diganti.");
