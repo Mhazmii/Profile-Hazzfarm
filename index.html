@@ -102,20 +102,21 @@
         </div>
       </section>
 
-      <!-- PRODUK READY: hanya yang ada harga + stok, dari data live.
-           Tanpa harga tidak muncul di beranda (tetap ada di halaman Produk).
-           Kartu statis di bawah ini fallback bila API lambat/gagal; renderFeatured
-           di js/app.js menimpanya saat data live tiba. -->
+      <!-- PRODUK READY: hanya yang status ready + stok > 0, dari data live
+           (pilihan produk sama seperti sebelumnya; harga, satuan, dan stok
+           tidak lagi ditampilkan). Kartu statis di bawah ini fallback bila
+           API lambat/gagal; renderFeatured di js/app.js menimpanya saat
+           data live tiba. -->
       <section class="blk">
         <div class="wrap">
           <h2>Produk ready</h2>
-          <p class="sub">Yang lagi ready di kebun, lengkap dengan harganya. Pesan lewat WhatsApp.</p>
+          <p class="sub">Yang lagi ready di kebun.</p>
           <div class="grid" id="featuredGrid">
-            <article class="card noanim"><div class="ph" data-detail="durian" title="Klik untuk detail produk"><img src="/api/asset?f=durian.jpg" alt="Foto Durian Lokal" loading="lazy" /><span class="tag">Musiman</span></div><div class="bd"><div class="cat">Pertanian</div><h3 class="clickable" data-detail="durian" tabindex="0" role="button" aria-label="Lihat detail Durian Lokal">Durian Lokal</h3><p>Komoditas buah yang menjadi bagian dari pengembangan tanaman buah Hazz Farm.</p><div class="stockline">Stok tersedia · 20 kg</div><div class="row"><div class="price">Rp60.000 <small>/ kg</small></div><a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/6282313347664?text=Halo%20Hazz%20Farm%2C%20saya%20mau%20pesan%20Durian%20Lokal%20%28Rp60.000%2Fkg%29.">Pesan via WhatsApp</a></div></div></article>
-            <article class="card noanim"><div class="ph" data-detail="pisang" title="Klik untuk detail produk"><img src="/api/asset?f=pisang.jpg" alt="Foto Pisang" loading="lazy" /></div><div class="bd"><div class="cat">Pertanian</div><h3 class="clickable" data-detail="pisang" tabindex="0" role="button" aria-label="Lihat detail Pisang">Pisang</h3><p>Komoditas buah yang dikembangkan untuk memenuhi kebutuhan pasar.</p><div class="stockline">Stok tersedia · 15 sisir</div><div class="row"><div class="price">Rp15.000 <small>/ sisir</small></div><a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/6282313347664?text=Halo%20Hazz%20Farm%2C%20saya%20mau%20pesan%20Pisang%20%28Rp15.000%2Fsisir%29.">Pesan via WhatsApp</a></div></div></article>
-            <article class="card noanim"><div class="ph" data-detail="tomat" title="Klik untuk detail produk"><img src="/api/asset?f=tomat.jpg" alt="Foto Tomat" loading="lazy" /></div><div class="bd"><div class="cat">Pertanian</div><h3 class="clickable" data-detail="tomat" tabindex="0" role="button" aria-label="Lihat detail Tomat">Tomat</h3><p>Hasil budidaya tanaman tomat yang dapat dimanfaatkan sebagai bahan kebutuhan sehari-hari.</p><div class="stockline">Stok tersedia · 25 kg</div><div class="row"><div class="price">Rp15.000 <small>/ kg</small></div><a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/6282313347664?text=Halo%20Hazz%20Farm%2C%20saya%20mau%20pesan%20Tomat%20%28Rp15.000%2Fkg%29.">Pesan via WhatsApp</a></div></div></article>
-            <article class="card noanim"><div class="ph" data-detail="terong" title="Klik untuk detail produk"><img src="/api/asset?f=terong.jpg" alt="Foto Terong" loading="lazy" /></div><div class="bd"><div class="cat">Pertanian</div><h3 class="clickable" data-detail="terong" tabindex="0" role="button" aria-label="Lihat detail Terong">Terong</h3><p>Komoditas sayuran yang dibudidayakan sebagai bagian dari pengembangan pertanian Hazz Farm.</p><div class="stockline">Stok tersedia · 18 kg</div><div class="row"><div class="price">Rp10.000 <small>/ kg</small></div><a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/6282313347664?text=Halo%20Hazz%20Farm%2C%20saya%20mau%20pesan%20Terong%20%28Rp10.000%2Fkg%29.">Pesan via WhatsApp</a></div></div></article>
-            <article class="card noanim"><div class="ph" data-detail="maggot" title="Klik untuk detail produk"><img src="/api/asset?f=maggot.jpg" alt="Foto Maggot BSF" loading="lazy" /></div><div class="bd"><div class="cat">Peternakan</div><h3 class="clickable" data-detail="maggot" tabindex="0" role="button" aria-label="Lihat detail Maggot BSF">Maggot BSF</h3><p>Pengembangan budidaya maggot Black Soldier Fly sebagai bagian dari pemanfaatan sumber daya organik dan alternatif pakan ternak.</p><div class="stockline">Stok tersedia · 30 kg</div><div class="row"><div class="price">Rp12.000 <small>/ kg</small></div><a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/6282313347664?text=Halo%20Hazz%20Farm%2C%20saya%20mau%20pesan%20Maggot%20BSF%20%28Rp12.000%2Fkg%29.">Pesan via WhatsApp</a></div></div></article>
+            <article class="card noanim"><div class="ph" data-detail="durian" title="Klik untuk detail produk"><img src="/api/asset?f=durian.jpg" alt="Foto Durian Lokal" loading="lazy" /></div><div class="bd"><h3 class="clickable" data-detail="durian" tabindex="0" role="button" aria-label="Lihat detail Durian Lokal">Durian Lokal</h3><p>Komoditas buah yang menjadi bagian dari pengembangan tanaman buah Hazz Farm.</p></div></article>
+            <article class="card noanim"><div class="ph" data-detail="pisang" title="Klik untuk detail produk"><img src="/api/asset?f=pisang.jpg" alt="Foto Pisang" loading="lazy" /></div><div class="bd"><h3 class="clickable" data-detail="pisang" tabindex="0" role="button" aria-label="Lihat detail Pisang">Pisang</h3><p>Komoditas buah yang dikembangkan untuk memenuhi kebutuhan pasar.</p></div></article>
+            <article class="card noanim"><div class="ph" data-detail="tomat" title="Klik untuk detail produk"><img src="/api/asset?f=tomat.jpg" alt="Foto Tomat" loading="lazy" /></div><div class="bd"><h3 class="clickable" data-detail="tomat" tabindex="0" role="button" aria-label="Lihat detail Tomat">Tomat</h3><p>Hasil budidaya tanaman tomat yang dapat dimanfaatkan sebagai bahan kebutuhan sehari-hari.</p></div></article>
+            <article class="card noanim"><div class="ph" data-detail="terong" title="Klik untuk detail produk"><img src="/api/asset?f=terong.jpg" alt="Foto Terong" loading="lazy" /></div><div class="bd"><h3 class="clickable" data-detail="terong" tabindex="0" role="button" aria-label="Lihat detail Terong">Terong</h3><p>Komoditas sayuran yang dibudidayakan sebagai bagian dari pengembangan pertanian Hazz Farm.</p></div></article>
+            <article class="card noanim"><div class="ph" data-detail="maggot" title="Klik untuk detail produk"><img src="/api/asset?f=maggot.jpg" alt="Foto Maggot BSF" loading="lazy" /></div><div class="bd"><h3 class="clickable" data-detail="maggot" tabindex="0" role="button" aria-label="Lihat detail Maggot BSF">Maggot BSF</h3><p>Pengembangan budidaya maggot Black Soldier Fly sebagai bagian dari pemanfaatan sumber daya organik dan alternatif pakan ternak.</p></div></article>
           </div>
           <p class="feat-more"><a href="/pages/produk.html">Lihat semua produk di katalog</a></p>
         </div>
@@ -217,14 +218,14 @@
 
   <dialog class="pdetail" id="pdDlg" aria-label="Detail produk">
     <div class="pd-grid">
-      <div class="pimg"><img id="pdImg" src="/api/asset?f=hero.jpg" width="1024" height="683" alt="Foto produk Hazz Farm" /><span class="tag" id="pdTag" hidden></span></div>
+      <div class="pimg"><img id="pdImg" src="/api/asset?f=hero.jpg" width="1024" height="683" alt="Foto produk Hazz Farm" /></div>
       <div class="pd-body">
         <button class="xbtn pd-close" id="pdClose" type="button" aria-label="Tutup detail produk">✕</button>
-        <div class="cat" id="pdCat" style="font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);font-weight:700"></div>
+        
         <h3 id="pdName"></h3>
         <p id="pdDesc"></p>
-        <div class="stockline" id="pdStock"></div>
-        <div class="row"><div class="price" id="pdPrice"></div><span id="pdAction"></span></div>
+        
+        
       </div>
     </div>
   </dialog>

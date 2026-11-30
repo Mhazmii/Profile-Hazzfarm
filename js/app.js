@@ -60,7 +60,6 @@
         return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
       });
     }
-    function fmt(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
     function byId(id){ for (var i=0;i<products.length;i++) if (products[i].id===id) return products[i]; return null; }
     var toastTimer = null;
     function toast(msg){
@@ -72,30 +71,6 @@
     var filter = "semua";
     var searchQuery = "";
     var sortMode = "rekomendasi";
-    function statusTag(p){
-      if (p.status === "soon") return '<span class="tag soon">Segera Hadir</span>';
-      if (p.stock <= 0) return '<span class="tag out">Stok Habis</span>';
-      if (p.badge) return '<span class="tag">' + esc(p.badge) + "</span>";
-      return "";
-    }
-    function actionBtn(p){
-      if (p.status === "soon"){
-        return '<button class="addbtn" type="button" disabled>Belum Tersedia</button>';
-      }
-      if (p.stock <= 0){
-        return '<button class="addbtn" type="button" disabled>Stok Habis</button>';
-      }
-      if (!p.price){
-        return '<a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent("Halo Hazz Farm, saya mau tanya harga " + p.name + ".") + '">Tanya Harga</a>';
-      }
-      return '<a class="addbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent("Halo Hazz Farm, saya mau pesan " + p.name + " (" + fmt(p.price) + "/" + p.unit + ").") + '">Pesan via WhatsApp</a>';
-    }
-    function stockLine(p){
-      if (p.status === "soon") return '<div class="stockline out">Sedang disiapkan — belum bisa dipesan</div>';
-      if (p.stock <= 0) return '<div class="stockline out">Stok sedang kosong — tanya jadwal panen via WhatsApp</div>';
-      if (p.stock <= 5) return '<div class="stockline low">Stok menipis · sisa ' + p.stock + " " + esc(p.unit) + "</div>";
-      return '<div class="stockline">Stok tersedia · ' + p.stock + " " + esc(p.unit) + "</div>";
-    }
     function visibleProducts(){
       var q = searchQuery.trim().toLowerCase();
       var list = products.filter(function(p){
@@ -104,10 +79,7 @@
         if (q && (p.name + " " + (p.desc || "")).toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
-      if (sortMode === "murah") list.sort(function(a,b){ return (a.price == null ? Infinity : a.price) - (b.price == null ? Infinity : b.price); });
-      else if (sortMode === "mahal") list.sort(function(a,b){ return (b.price == null ? -1 : b.price) - (a.price == null ? -1 : a.price); });
-      else if (sortMode === "nama") list.sort(function(a,b){ return a.name.localeCompare(b.name, "id"); });
-      else if (sortMode === "stok") list.sort(function(a,b){ return b.stock - a.stock; });
+      if (sortMode === "nama") list.sort(function(a,b){ return a.name.localeCompare(b.name, "id"); });
       return list;
     }
     function renderGrid(noAnim){
@@ -118,15 +90,11 @@
       var html = "";
       var list = visibleProducts();
       list.forEach(function(p, i){
-        var priceHtml = p.price
-          ? '<div class="price">' + fmt(p.price) + ' <small>/ ' + esc(p.unit) + "</small></div>"
-          : '<div class="price wa">Harga via WhatsApp</div>';
         html += '<article class="card' + (noAnim ? " noanim" : "") + '" style="--i:' + i + '">'
-          + '<div class="ph" data-detail="' + esc(p.id) + '" title="Klik untuk detail produk"><img src="' + esc(p.img) + '" alt="Foto ' + esc(p.name) + '" loading="lazy" />' + statusTag(p) + "</div>"
-          + '<div class="bd"><div class="cat">' + (p.cat === "pertanian" ? "Pertanian" : "Peternakan") + "</div>"
+          + '<div class="ph" data-detail="' + esc(p.id) + '" title="Klik untuk detail produk"><img src="' + esc(p.img) + '" alt="Foto ' + esc(p.name) + '" loading="lazy" /></div>'
+          + '<div class="bd">'
           + '<h3 class="clickable" data-detail="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Lihat detail ' + esc(p.name) + '">' + esc(p.name) + "</h3><p>" + esc(p.desc) + "</p>"
-          + stockLine(p)
-          + '<div class="row">' + priceHtml + actionBtn(p) + "</div></div></article>";
+          + "</div></article>";
       });
       grid.innerHTML = html;
       var totalVisible = products.filter(function(p){ return p.status !== "hidden"; }).length;
@@ -142,8 +110,7 @@
       ["pertanian","peternakan"].forEach(function(cat){
         var list = products.filter(function(p){ return p.cat === cat && p.status !== "hidden"; });
         var html = list.map(function(p){
-          var right = p.status === "soon" ? "Segera hadir" : (p.price ? fmt(p.price) + "/" + esc(p.unit) : "Via WhatsApp");
-          return "<li><span>" + esc(p.name) + "</span><b>" + esc(right) + "</b></li>";
+          return "<li><span>" + esc(p.name) + "</span></li>";
         }).join("");
         html += '<li><span>Produk di katalog</span><b>' + list.length + " produk</b></li>";
         $("#list" + (cat === "pertanian" ? "Pertanian" : "Peternakan")).innerHTML = html;
@@ -155,9 +122,10 @@
       }
     }
     /* ============ produk ready (beranda) ============
-       Hanya yang ada harga, status ready, dan stok > 0. Tanpa harga
-       tidak muncul di beranda (tetap ada di halaman Produk). Kartu
-       statis di index.html dibiarkan tampil bila API belum tiba. */
+       Hanya yang status ready dan stok > 0 (pilihan produk sama
+       seperti sebelumnya); harga, satuan, dan stok tidak lagi
+       ditampilkan. Kartu statis di index.html dibiarkan tampil
+       bila API belum tiba. */
     function renderFeatured(){
       var grid = $("#featuredGrid"); if (!grid || !dataLoaded) return;
       var list = products.filter(function(p){
@@ -165,13 +133,11 @@
       });
       var html = "";
       list.forEach(function(p){
-        var priceHtml = '<div class="price">' + fmt(p.price) + ' <small>/ ' + esc(p.unit) + "</small></div>";
         html += '<article class="card noanim">'
-          + '<div class="ph" data-detail="' + esc(p.id) + '" title="Klik untuk detail produk"><img src="' + esc(p.img) + '" alt="Foto ' + esc(p.name) + '" loading="lazy" />' + statusTag(p) + "</div>"
-          + '<div class="bd"><div class="cat">' + (p.cat === "pertanian" ? "Pertanian" : "Peternakan") + "</div>"
+          + '<div class="ph" data-detail="' + esc(p.id) + '" title="Klik untuk detail produk"><img src="' + esc(p.img) + '" alt="Foto ' + esc(p.name) + '" loading="lazy" /></div>'
+          + '<div class="bd">'
           + '<h3 class="clickable" data-detail="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Lihat detail ' + esc(p.name) + '">' + esc(p.name) + "</h3><p>" + esc(p.desc) + "</p>"
-          + stockLine(p)
-          + '<div class="row">' + priceHtml + actionBtn(p) + "</div></div></article>";
+          + "</div></article>";
       });
       grid.innerHTML = html;
     }
@@ -192,23 +158,8 @@
     function openDetail(id){
       var p = byId(id); if (!p) return;
       var img = $("#pdImg"); img.src = p.img; img.alt = "Foto " + p.name;
-      var tag = $("#pdTag");
-      if (p.status === "soon"){ tag.hidden = false; tag.className = "tag soon"; tag.textContent = "Segera Hadir"; }
-      else if (p.stock <= 0){ tag.hidden = false; tag.className = "tag out"; tag.textContent = "Stok Habis"; }
-      else if (p.badge){ tag.hidden = false; tag.className = "tag"; tag.textContent = p.badge; }
-      else tag.hidden = true;
-      $("#pdCat").textContent = p.cat === "pertanian" ? "Pertanian" : "Peternakan";
       $("#pdName").textContent = p.name;
       $("#pdDesc").textContent = p.desc || "";
-      var sl = $("#pdStock");
-      if (p.status === "soon"){ sl.className = "stockline out"; sl.textContent = "Sedang disiapkan — belum bisa dipesan"; }
-      else if (p.stock <= 0){ sl.className = "stockline out"; sl.textContent = "Stok sedang kosong — tanya jadwal panen via WhatsApp"; }
-      else if (p.stock <= 5){ sl.className = "stockline low"; sl.textContent = "Stok menipis · sisa " + p.stock + " " + p.unit; }
-      else { sl.className = "stockline"; sl.textContent = "Stok tersedia · " + p.stock + " " + p.unit; }
-      $("#pdPrice").innerHTML = p.price
-        ? fmt(p.price) + ' <small style="font-family:Archivo,sans-serif;font-weight:600;color:var(--muted);font-size:.8rem">/ ' + esc(p.unit) + "</small>"
-        : '<span style="font-size:1rem;color:var(--brand)">Harga via WhatsApp</span>';
-      $("#pdAction").innerHTML = actionBtn(p);
       var dlg = $("#pdDlg");
       if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
     }

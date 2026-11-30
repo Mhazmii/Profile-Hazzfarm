@@ -251,26 +251,9 @@
       .card .ph{position:relative;overflow:hidden;border-radius:23px 23px 0 0}
       .card .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .45s cubic-bezier(.22,1,.36,1)}
       .card:hover .ph img{transform:scale(1.06)}
-      .tag{
-        position:absolute;top:12px;left:12px;background:var(--brand-deep);color:#e8f3d8;
-        font-size:.74rem;font-weight:700;padding:.32rem .7rem;border-radius:999px;letter-spacing:.04em;
-        box-shadow:0 6px 14px rgba(0,0,0,.25);
-      }
-      .tag.soon{background:var(--warn-bg);color:var(--warn)}
-      .tag.out{background:#5a5a5a;color:#fff}
       .card .bd{padding:1.25rem 1.25rem 1.35rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
       .card h3{font-size:1.26rem}
-      .card .cat{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);font-weight:700}
       .card p{color:var(--muted);margin:0;font-size:.94rem;flex:1}
-      .card .row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.5rem}
-      .price{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.3rem;white-space:nowrap}
-      .price small{font-family:"Archivo",sans-serif;font-weight:600;color:var(--muted);font-size:.8rem}
-      .price.wa{font-size:1rem;color:var(--brand);white-space:nowrap}
-      .stockline{font-size:.84rem;color:var(--muted)}
-      .addbtn{background:var(--brand-btn);color:#fff;border:0;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;cursor:pointer;min-height:2.75rem;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .18s ease,box-shadow .18s ease;box-shadow:0 8px 18px rgba(26,107,53,.28);white-space:nowrap}
-      .addbtn:hover{transform:translateY(-2px)}
-      .addbtn:active{transform:scale(.96)}
-      .addbtn[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none}
       .empty-note{color:var(--muted);text-align:center;padding:2rem 0}
       /* HP: kartu produk mendatar — foto di kiri, isi di kanan, jadi tidak
          perlu scroll panjang untuk melihat semua produk. */
@@ -281,10 +264,6 @@
         .card .bd{padding:.85rem .95rem;gap:.3rem}
         .card h3{font-size:1.05rem}
         .card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem}
-        .card .row{flex-wrap:wrap;gap:.5rem}
-        .price{font-size:1.12rem}
-        .addbtn{padding:.5rem .9rem;min-height:2.6rem;font-size:.9rem}
-        .stockline{font-size:.8rem}
       }
 
       /* ---------- kemitraan & faq ---------- */
@@ -374,12 +353,6 @@
       .card.noanim{animation:none}
       @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
       .card .ph,.card h3.clickable{cursor:pointer}
-      .stockline{display:flex;align-items:center;gap:.45rem}
-      .stockline::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf);flex:none}
-      .stockline.low{color:var(--warn);font-weight:600}
-      .stockline.low::before{background:var(--warn)}
-      .stockline.out{color:var(--muted)}
-      .stockline.out::before{background:#9a9a9a}
 
       /* ---------- peningkatan: dialog detail produk ---------- */
       dialog.pdetail{
@@ -411,7 +384,6 @@
       .art-more{display:block;margin-top:.6rem;color:var(--brand);font-weight:700;font-size:.92rem}
       .pd-body h3{font-size:1.5rem}
       .pd-body p{color:var(--muted);margin:0}
-      .pd-body .row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:auto;padding-top:.8rem}
       .pd-close{position:absolute;top:12px;right:12px;z-index:2}
 
       /* ---------- peningkatan: tombol WhatsApp melayang ---------- */
@@ -590,9 +562,9 @@
         html{scroll-behavior:auto}
         /* Tingkat 1 — hapus gerakan besar */
         .hero-bg,.hero-bg.zoom{animation:none}
-        .card:hover,.div-card:hover,.step:hover,.kcard:hover,.btn-brand:hover,.btn-leaf:hover,.addbtn:hover,.wafloat:hover{transform:none}
+        .card:hover,.div-card:hover,.step:hover,.kcard:hover,.btn-brand:hover,.btn-leaf:hover,.wafloat:hover{transform:none}
         .card:hover .ph img{transform:none}
-        .btn:active,.addbtn:active,.filters button:active,.stockctl button:active,.xbtn:active,.mini:active,.menubtn:active,.card:active,.wafloat:active{transform:none}
+        .btn:active,.filters button:active,.stockctl button:active,.xbtn:active,.mini:active,.menubtn:active,.card:active,.wafloat:active{transform:none}
         /* Tingkat 2 — cross-fade pendek menggantikan geser */
         .page.enter{animation:pageFade .18s ease-out}
         .page.leaving{animation:pageFadeOut .12s ease-in both}
@@ -607,7 +579,7 @@
         @keyframes pageFadeOut{from{opacity:1}to{opacity:0}}
         @keyframes cardFade{from{opacity:0}to{opacity:1}}
         /* Tingkat 3 — warna/opacity tetap bertransisi, durasi dipendekkan */
-        .btn,.addbtn,.filters button,.card,.div-card{transition-duration:.15s}
+        .btn,.filters button,.card,.div-card{transition-duration:.15s}
       }
 
 /* ---------- transisi antar dokumen (multi-page) ---------- */
@@ -617,7 +589,7 @@
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--bg-soft)}
 ::-webkit-scrollbar-thumb{background:var(--brand);border-radius:99px;border:2px solid var(--bg-soft)}
-.price,.fact b{font-variant-numeric:tabular-nums}
+.fact b{font-variant-numeric:tabular-nums}
 
 /* ---------- admin: pesan "Memuat..." (dihapus JS saat init) ---------- */
 .admin-loading{color:var(--muted);text-align:center;padding:1rem 0 .4rem;margin:0}
